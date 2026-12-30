@@ -131,6 +131,20 @@ them, so the menu looks the same everywhere else.
 The current state is read straight from the kernel, so the switch shows what
 the machine is really doing, and not what was last asked for.
 
+### The marker in the panel
+
+While the CPU is on the panel, the chip carries a marker when the processor is
+not running at full power:
+
+| State | Marker | Icon |
+| :--- | :--- | :--- |
+| Turbo boost off | The boost is paused | `media-playback-pause-symbolic` |
+| Performance capped below 100 % | The performance is limited | `dialog-warning-symbolic` |
+| Turbo boost on, no cap | Nothing | — |
+
+A processor that runs at full power is not marked at all, so the marker only
+appears when something is actually restricted.
+
 ### Why a password is asked for
 
 The attributes belong to `root`, so writing to them needs a privileged

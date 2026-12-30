@@ -2,7 +2,14 @@
  * Tests for the turbo boost switch.
  */
 import { TestRunner } from './harness.js';
-import { KNOBS, TurboControl } from '../src/panel/turbo.js';
+import {
+    KNOBS,
+    PERFORMANCE_LIMITED_ICON,
+    PERFORMANCE_PRESETS,
+    TURBO_OFF_ICON,
+    TurboControl,
+    markerIcon,
+} from '../src/panel/turbo.js';
 
 export function run() {
     const t = new TestRunner('panel/turbo.js');
@@ -41,6 +48,24 @@ export function run() {
     } else {
         t.equal('no knob is found on a machine without one', control.detect(), null);
     }
+
+    // The marker in the panel
+    t.equal('a processor at full power is not marked', markerIcon(true, 100), null);
+    t.equal('a processor at full power without a cap is not marked',
+        markerIcon(true, null), null);
+    t.equal('a processor with the turbo off is marked', markerIcon(false, null), TURBO_OFF_ICON);
+    t.equal('a capped processor is marked', markerIcon(true, 50), PERFORMANCE_LIMITED_ICON);
+    t.equal('the turbo off wins over the cap', markerIcon(false, 50), TURBO_OFF_ICON);
+    t.equal('a cap of a hundred is not a limit', markerIcon(true, 100), null);
+    t.equal('an unknown state is not marked', markerIcon(null, null), null);
+    t.ok('the two markers are different icons', TURBO_OFF_ICON !== PERFORMANCE_LIMITED_ICON);
+
+    // The performance presets
+    t.ok('the presets start at the full performance', PERFORMANCE_PRESETS[0] === 100);
+    t.ok('the presets go down from there',
+        PERFORMANCE_PRESETS.every((value, index) => index === 0 || value < PERFORMANCE_PRESETS[index - 1]));
+    t.ok('the presets stay in a sensible range',
+        PERFORMANCE_PRESETS.every(value => value > 0 && value <= 100));
 
     return t.report();
 }

@@ -31,7 +31,7 @@ import { getCpuInfo } from '../metrics/cpuinfo.js';
 
 import { Dashboard } from './dashboard.js';
 import { getAvailableMonitors } from './launchers.js';
-import { PERFORMANCE_PRESETS, TurboControl } from './turbo.js';
+import { PERFORMANCE_PRESETS, TurboControl, markerIcon } from './turbo.js';
 import { METRICS, formatMetric, readOptions } from './formatters.js';
 
 const DASHBOARD_WIDTH = 360;
@@ -73,6 +73,7 @@ export class RezMonIndicator extends Button {
         this._interval = 1;
         this._syncingTurbo = false;
         this._turboBusy = false;
+        this._turboMarkerState = null;
 
         this._buildPanel();
         this._buildMenu();
@@ -115,6 +116,18 @@ export class RezMonIndicator extends Button {
             const chip = new St.BoxLayout({ x_expand: false });
             chip.add_child(icon);
             chip.add_child(label);
+
+            // The CPU chip carries a marker for a processor that is not
+            // running at full power.
+            if (metric === 'cpu') {
+                this._turboMarker = new St.Icon({
+                    icon_size: 13,
+                    style: 'margin-left: 4px;',
+                });
+                this._turboMarker.hide();
+                chip.add_child(this._turboMarker);
+            }
+
             this._box.add_child(chip);
 
             this._chips[metric] = { icon, label, chip };
@@ -158,7 +171,6 @@ export class RezMonIndicator extends Button {
                 this._updateMetrics();
                 this._refreshTopProcesses();
                 this._refreshTurboState();
-                this._refreshPerformanceLimit();
                 this._restartLoop(1);
             } else {
                 this._restartLoop(this._interval);
@@ -211,36 +223,65 @@ export class RezMonIndicator extends Button {
     }
 
     /**
-     * Show the state that the kernel reports for the turbo boost.
+     * Show the state that the kernel reports for the turbo boost and the
+     * performance cap.
      */
     _refreshTurboState() {
         if (!this._turboItem)
             return;
 
-        this._turbo.readState().then(state => {
-            if (state === null || this._cancellable.is_cancelled())
+        this._turbo.readAll().then(({ turbo, limit }) => {
+            if (this._cancellable.is_cancelled())
                 return;
 
-            this._syncingTurbo = true;
-            this._turboItem.setToggleState(state);
-            this._syncingTurbo = false;
+            if (turbo !== null) {
+                this._syncingTurbo = true;
+                this._turboItem.setToggleState(turbo);
+                this._syncingTurbo = false;
+            }
+
+            this._updateTurboMarker(turbo, limit);
+            this._updatePerformanceOrnament(limit);
         });
     }
 
     /**
-     * Show the performance cap that the kernel reports.
+     * Mark the CPU chip when the processor is not running at full power.
+     *
+     * @param {boolean|null} turbo - whether the turbo boost is on
+     * @param {number|null} limit - the performance cap, if there is one
      */
-    _refreshPerformanceLimit() {
-        if (!this._performanceItem)
+    _updateTurboMarker(turbo, limit) {
+        if (!this._turboMarker)
             return;
 
-        this._turbo.readPerformanceLimit().then(percent => {
-            if (percent === null || this._cancellable.is_cancelled())
-                return;
+        const icon = markerIcon(turbo, limit);
 
-            for (const [value, item] of this._performanceItems)
-                item.setOrnament(value === percent ? Ornament.CHECK : Ornament.NONE);
-        });
+        if (this._turboMarkerState === icon)
+            return;
+
+        this._turboMarkerState = icon;
+
+        if (!icon) {
+            this._turboMarker.hide();
+            return;
+        }
+
+        this._turboMarker.icon_name = icon;
+        this._turboMarker.show();
+    }
+
+    /**
+     * Mark the performance cap that is in use.
+     *
+     * @param {number|null} limit - the performance cap
+     */
+    _updatePerformanceOrnament(limit) {
+        if (!this._performanceItems)
+            return;
+
+        for (const [value, item] of this._performanceItems)
+            item.setOrnament(value === limit ? Ornament.CHECK : Ornament.NONE);
     }
 
     /**
@@ -452,6 +493,11 @@ export class RezMonIndicator extends Button {
                 this._metrics.net = net;
 
             this._updatePanel();
+
+            // The processor marker follows the state of the turbo boost, so
+            // it is only worth reading while the CPU is on the panel.
+            if (this._options.visible.cpu)
+                this._refreshTurboState();
 
             if (this.menu.isOpen)
                 this._updateDashboard();

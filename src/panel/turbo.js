@@ -48,6 +48,32 @@ export const PERFORMANCE_KNOB = '/sys/devices/system/cpu/intel_pstate/max_perf_p
  */
 export const PERFORMANCE_PRESETS = [100, 75, 50, 25];
 
+/**
+ * The icons that mark a processor that is not running at full power.
+ */
+export const TURBO_OFF_ICON = 'media-playback-pause-symbolic';
+export const PERFORMANCE_LIMITED_ICON = 'dialog-warning-symbolic';
+
+/**
+ * The icon that marks the current state of the processor.
+ *
+ * A processor that runs at full power is not marked at all, so that the
+ * marker only shows up when something is restricted.
+ *
+ * @param {boolean|null} turboEnabled - whether the turbo boost is on
+ * @param {number|null} performanceLimit - the performance cap, if there is one
+ * @returns {string|null} the icon name, or null when there is nothing to mark
+ */
+export function markerIcon(turboEnabled, performanceLimit) {
+    if (turboEnabled === false)
+        return TURBO_OFF_ICON;
+
+    if (Number.isFinite(performanceLimit) && performanceLimit < 100)
+        return PERFORMANCE_LIMITED_ICON;
+
+    return null;
+}
+
 export class TurboControl {
     constructor() {
         this._knob = null;
@@ -89,6 +115,20 @@ export class TurboControl {
      */
     get hasPerformanceLimit() {
         return GLib.file_test(PERFORMANCE_KNOB, GLib.FileTest.EXISTS);
+    }
+
+    /**
+     * Read the turbo boost state and the performance cap together.
+     *
+     * @returns {Promise<{turbo: boolean|null, limit: number|null}>}
+     */
+    async readAll() {
+        const [turbo, limit] = await Promise.all([
+            this.readState(),
+            this.readPerformanceLimit(),
+        ]);
+
+        return { turbo, limit };
     }
 
     /**
