@@ -12,16 +12,18 @@ import St from 'gi://St';
 
 import { BarLevel } from 'resource:///org/gnome/shell/ui/barLevel.js';
 
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+
 import { verticalBoxProps } from '../utils/compat.js';
 import { clampPercent, formatDiskSpace, formatMemory, formatRateText } from '../utils/format.js';
-import { formatTemperature } from './formatters.js';
+import { formatBatteryTime, formatTemperature } from './formatters.js';
 
 const ROW_WIDTH = 360;
 const BAR_WIDTH = 92;
 const NAME_WIDTH = 74;
 const PROCESS_COUNT = 3;
 
-const BAR_ROWS = ['cpu', 'ram', 'swap', 'gpu', 'disk'];
+const BAR_ROWS = ['cpu', 'ram', 'swap', 'gpu', 'disk', 'battery'];
 
 /**
  * One labelled metric row: icon, name, progress bar and value.
@@ -191,6 +193,7 @@ export class Dashboard {
         this._updateSwap(metrics.swap);
         this._updateGpu(metrics.gpu, options);
         this._updateDisk(metrics.disk);
+        this._updateBattery(metrics.battery);
         this._updateNet(metrics.net);
         this._updateProcesses(topProcesses);
     }
@@ -312,6 +315,29 @@ export class Dashboard {
         const up = formatRateText(net.up || 0);
         const iface = net.interface || 'Active';
         row.setValue(`${iface} ↓ <b>${down}</b> │ ↑ <b>${up}</b>`);
+    }
+
+    _updateBattery(battery) {
+        const row = this._rows.battery;
+        row.setVisible(!!battery);
+        row.setPercent(battery?.percent ?? 0);
+
+        if (!battery) {
+            row.setValue('');
+            return;
+        }
+
+        const parts = [`<b>${Math.round(battery.percent)}%</b>`];
+        const time = formatBatteryTime(battery);
+
+        if (time)
+            parts.push(time);
+        else if (battery.state === 'charging')
+            parts.push(_('Charging'));
+        else if (battery.state === 'full')
+            parts.push(_('Full'));
+
+        row.setValue(parts.join(' │ '));
     }
 
     _updateProcesses(topProcesses) {

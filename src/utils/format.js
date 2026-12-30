@@ -133,3 +133,26 @@ export function clampPercent(value) {
 
     return Math.max(0, Math.min(100, value));
 }
+
+/**
+ * Format a length of time in seconds as hours and minutes.
+ *
+ * @param {number} seconds - the length of time
+ * @returns {string} the time, or an empty string when there is nothing to show
+ */
+export function formatDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0)
+        return '';
+
+    const totalMinutes = Math.round(seconds / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+
+    if (hours === 0)
+        return `${minutes}m`;
+
+    if (minutes === 0)
+        return `${hours}h`;
+
+    return `${hours}h ${minutes}m`;
+}

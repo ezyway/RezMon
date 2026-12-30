@@ -73,8 +73,9 @@
 | Phase | Focus Area | Pending Milestone Features | Status |
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | **Review Compliance** | Code health refactor, test suite, symbolic icons, shell widgets | Done (v23) |
-| **Phase 2** | **Network Accuracy** | Cumulative Session Data Counters (session RX/TX) | Planned |
-| **Phase 3** | **i18n & Automation** | Gettext Localization (`po/`), GitHub Actions CI/CD | Localization done, CI planned |
+| **Phase 2** | **Hardware & Power** | Per-process CPU from `/proc`, battery via UPower, power mode via power-profiles-daemon | Done (v24) |
+| **Phase 3** | **Network Accuracy** | Cumulative Session Data Counters (session RX/TX) | Planned |
+| **Phase 4** | **i18n & Automation** | Gettext Localization (`po/`), GitHub Actions CI/CD | Localization done, CI planned |
 
 ---
 
@@ -98,6 +99,8 @@
 - **Gettext Internationalization (6.1)**: Full gettext i18n support across extension, prefs, and menu with domain setup in metadata.json and template `po/rezmon.pot`.
 - **Production Reliability & Bug Fix Overhaul**: Converted NVIDIA polling to non-blocking async subprocess with D3cold power awareness, protected all GFileEnumerators with explicit close calls, switched rate timers to GLib monotonic time, added 2s cancellable timeout to top processes, and added Wayland launch context.
 - **v23 Code Health Overhaul**: Rebuilt the extension around small single-purpose modules, unified the metric provider API, removed every empty `catch` block and the `_destroyed` lifecycle flag, moved to real symbolic icons and the shell's own progress bar, and added a GJS test suite with `make check`.
+- **v23 Turbo Boost Controls**: A switch and a performance cap submenu in the dropdown menu, both driven by the kernel attributes in sysfs, plus a marker on the CPU chip while the processor is not at full power.
+- **v24 Process, Battery and Power**: Top processes are read straight from `/proc`, so the CPU column is instantaneous instead of `ps`'s lifetime average and the `ps` subprocess is gone. The battery comes from UPower over D-Bus, with an optional panel metric and a dashboard row. The dropdown menu gains a power mode submenu backed by power-profiles-daemon.
 
 ---
 

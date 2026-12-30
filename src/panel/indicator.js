@@ -26,11 +26,13 @@ import { updateRAM } from '../metrics/ram.js';
 import { updateSWAP } from '../metrics/swap.js';
 import { updateDisk } from '../metrics/disk.js';
 import { updateNET } from '../metrics/net.js';
+import { updateBattery } from '../metrics/battery.js';
 import { getTopProcesses } from '../metrics/top.js';
 import { getCpuInfo } from '../metrics/cpuinfo.js';
 
 import { Dashboard } from './dashboard.js';
 import { getAvailableMonitors } from './launchers.js';
+import { PowerControl } from './power.js';
 import { PERFORMANCE_PRESETS, TurboControl, markerIcon } from './turbo.js';
 import { METRICS, formatMetric, readOptions } from './formatters.js';
 
@@ -41,6 +43,25 @@ const SPACING_PIXELS = {
     normal: 8,
     wide: 16,
 };
+
+/**
+ * The name to show for a power profile.
+ *
+ * @param {string} profile - the profile key
+ * @returns {string}
+ */
+function profileLabel(profile) {
+    switch (profile) {
+    case 'power-saver':
+        return _('Power Saver');
+    case 'balanced':
+        return _('Balanced');
+    case 'performance':
+        return _('Performance');
+    default:
+        return profile;
+    }
+}
 
 export class RezMonIndicator extends Button {
     constructor(extension, settings) {
@@ -150,6 +171,7 @@ export class RezMonIndicator extends Button {
 
         this.menu.addMenuItem(new PopupSeparatorMenuItem());
 
+        this._buildPowerMenu();
         this._buildTurboMenu();
 
         for (const monitor of getAvailableMonitors()) {
@@ -171,11 +193,97 @@ export class RezMonIndicator extends Button {
                 this._updateMetrics();
                 this._refreshTopProcesses();
                 this._refreshTurboState();
+                this._refreshPowerState();
                 this._restartLoop(1);
             } else {
                 this._restartLoop(this._interval);
             }
         }, this);
+    }
+
+    /**
+     * Add the power mode control to the menu.
+     *
+     * The profiles are asked from power-profiles-daemon, so the control is
+     * only added when the daemon is there to answer.
+     */
+    _buildPowerMenu() {
+        this._power = new PowerControl();
+        this._powerBusy = false;
+
+        this._power.read().then(info => {
+            if (!info || this._cancellable.is_cancelled())
+                return;
+
+            this._powerItem = new PopupSubMenuMenuItem(_('Power Mode'));
+            this._powerItems = new Map();
+
+            for (const profile of info.profiles) {
+                const item = new PopupMenuItem(profileLabel(profile));
+                item.connect('activate', () => this._setPowerProfile(profile));
+                this._powerItem.menu.addMenuItem(item);
+                this._powerItems.set(profile, item);
+            }
+
+            this._powerActive = info.active;
+            this._updatePowerOrnament();
+
+            this.menu.addMenuItem(this._powerItem, 2);
+            this.menu.addMenuItem(new PopupSeparatorMenuItem(), 3);
+        });
+    }
+
+    /**
+     * Refresh the power mode that the daemon reports.
+     */
+    _refreshPowerState() {
+        if (!this._powerItem)
+            return;
+
+        this._power.read().then(info => {
+            if (!info || this._cancellable.is_cancelled())
+                return;
+
+            this._powerActive = info.active;
+            this._updatePowerOrnament();
+        });
+    }
+
+    /**
+     * Mark the power mode that is in use.
+     */
+    _updatePowerOrnament() {
+        if (!this._powerItems)
+            return;
+
+        for (const [profile, item] of this._powerItems)
+            item.setOrnament(profile === this._powerActive ? Ornament.CHECK : Ornament.NONE);
+    }
+
+    /**
+     * Switch to a power mode.
+     *
+     * @param {string} profile - the profile key to switch to
+     */
+    _setPowerProfile(profile) {
+        if (this._powerBusy)
+            return;
+
+        this._powerBusy = true;
+
+        this._power.setActive(profile).then(({ ok, error }) => {
+            this._powerBusy = false;
+
+            if (this._cancellable.is_cancelled())
+                return;
+
+            if (ok) {
+                this._refreshPowerState();
+                return;
+            }
+
+            notify(_('The power mode was not changed'), error);
+        });
     }
 
     /**
@@ -428,7 +536,7 @@ export class RezMonIndicator extends Button {
         const cancellable = this._cancellable;
 
         try {
-            const [cpu, gpu, ram, swap, disk, net] = await Promise.all([
+            const [cpu, gpu, ram, swap, disk, net, battery] = await Promise.all([
                 force || visible.cpu
                     ? updateCPU(this._state, {
                         usage: this._options.cpu.usage,
@@ -472,6 +580,9 @@ export class RezMonIndicator extends Button {
                         cancellable,
                     })
                     : null,
+                force || visible.battery
+                    ? updateBattery(this._state, { cancellable })
+                    : null,
             ]);
 
             // A newer update may have started while this one was reading, and
@@ -491,6 +602,8 @@ export class RezMonIndicator extends Button {
                 this._metrics.disk = disk;
             if (net)
                 this._metrics.net = net;
+            if (battery)
+                this._metrics.battery = battery;
 
             this._updatePanel();
 
@@ -544,7 +657,7 @@ export class RezMonIndicator extends Button {
     }
 
     _refreshTopProcesses() {
-        getTopProcesses(this._cancellable).then(top => {
+        getTopProcesses(this._state, { cancellable: this._cancellable }).then(top => {
             if (this._cancellable.is_cancelled())
                 return;
 

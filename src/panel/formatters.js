@@ -11,12 +11,13 @@ import {
     clampPercent,
     convertTemperature,
     formatDiskSpace,
+    formatDuration,
     formatMemory,
     formatRate,
     temperatureUnit,
 } from '../utils/format.js';
 
-export const METRICS = ['cpu', 'gpu', 'ram', 'swap', 'disk', 'net'];
+export const METRICS = ['cpu', 'gpu', 'ram', 'swap', 'disk', 'net', 'battery'];
 
 const METRIC_NAMES = {
     cpu: 'CPU',
@@ -25,6 +26,7 @@ const METRIC_NAMES = {
     swap: 'SWAP',
     disk: 'DISK',
     net: 'NET',
+    battery: 'BAT',
 };
 
 const WARNING_COLOR = '#f1c40f';
@@ -65,6 +67,7 @@ export function readOptions(settings) {
             swap: settings.get_boolean('show-swap'),
             disk: settings.get_boolean('show-disk'),
             net: settings.get_boolean('show-net'),
+            battery: settings.get_boolean('show-battery'),
         },
         cpu: {
             usage: settings.get_boolean('cpu-usage'),
@@ -101,6 +104,10 @@ export function readOptions(settings) {
         net: {
             down: settings.get_boolean('net-down'),
             up: settings.get_boolean('net-up'),
+        },
+        battery: {
+            percent: settings.get_boolean('battery-percent'),
+            time: settings.get_boolean('battery-time'),
         },
     };
 }
@@ -504,6 +511,50 @@ export function formatNET(net, options) {
 }
 
 /**
+ * Format how long the battery has left, or how long it needs to charge.
+ *
+ * @param {object} battery - the battery sample
+ * @returns {string} the time, or an empty string when there is none to show
+ */
+export function formatBatteryTime(battery) {
+    if (!battery)
+        return '';
+
+    if (battery.state === 'charging')
+        return formatDuration(battery.timeToFull);
+
+    if (battery.state === 'discharging')
+        return formatDuration(battery.timeToEmpty);
+
+    return '';
+}
+
+/**
+ * Format the battery metric.
+ *
+ * @param {object} battery - the battery sample
+ * @param {object} options - the panel options
+ * @returns {string}
+ */
+export function formatBATTERY(battery, options) {
+    if (!battery)
+        return '';
+
+    const values = [];
+
+    if (options.battery.percent && Number.isFinite(battery.percent))
+        values.push(`${battery.percent.toFixed(0)}%`);
+
+    if (options.battery.time) {
+        const time = formatBatteryTime(battery);
+        if (time)
+            values.push(time);
+    }
+
+    return wrap('battery', values, options);
+}
+
+/**
  * Format one metric, dispatching on the metric key.
  *
  * @param {string} metric - metric key
@@ -525,6 +576,8 @@ export function formatMetric(metric, data, options) {
         return formatDisk(data, options);
     case 'net':
         return formatNET(data, options);
+    case 'battery':
+        return formatBATTERY(data, options);
     default:
         return '';
     }
@@ -551,6 +604,8 @@ export function metricPercent(metric, data) {
         return clampPercent(data.percent);
     case 'disk':
         return clampPercent(data.spacePercent);
+    case 'battery':
+        return clampPercent(data.percent);
     default:
         return 0;
     }

@@ -6,6 +6,7 @@ import {
     clampPercent,
     convertTemperature,
     formatDiskSpace,
+    formatDuration,
     formatMemory,
     formatRate,
     formatRateText,
@@ -55,6 +56,16 @@ export function run() {
     t.equal('percentages are clamped at the top', clampPercent(120), 100);
     t.equal('percentages are clamped at the bottom', clampPercent(-4), 0);
     t.equal('percentages pass through', clampPercent(42.5), 42.5);
+
+    // Durations
+    t.equal('a duration of zero is empty', formatDuration(0), '');
+    t.equal('a negative duration is empty', formatDuration(-10), '');
+    t.equal('a missing duration is empty', formatDuration(NaN), '');
+    t.equal('seconds become minutes', formatDuration(45 * 60), '45m');
+    t.equal('minutes are rounded', formatDuration(90), '2m');
+    t.equal('a whole hour', formatDuration(3600), '1h');
+    t.equal('hours and minutes', formatDuration(3600 + 25 * 60), '1h 25m');
+    t.equal('a long duration', formatDuration(2 * 3600 + 30 * 60), '2h 30m');
 
     return t.report();
 }

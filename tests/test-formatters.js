@@ -3,6 +3,8 @@
  */
 import { TestRunner } from './harness.js';
 import {
+    formatBATTERY,
+    formatBatteryTime,
     formatCPU,
     formatDisk,
     formatGPU,
@@ -61,6 +63,9 @@ function defaultOptions() {
         'show-swap': true,
         'show-disk': true,
         'show-net': true,
+        'show-battery': true,
+        'battery-percent': true,
+        'battery-time': true,
         'cpu-usage': true,
         'cpu-clock': true,
         'cpu-temp': true,
@@ -154,6 +159,33 @@ export function run() {
         formatNET({ down: 1024, up: 2048 }, { ...options, compact: true }),
         'NET(↓1K|↑2K)');
 
+    // Battery
+    t.equal('battery while discharging',
+        formatBATTERY({ percent: 85, state: 'discharging', timeToEmpty: 5400, timeToFull: null }, options),
+        'BAT(85% | 1h 30m)');
+    t.equal('battery while charging',
+        formatBATTERY({ percent: 40, state: 'charging', timeToEmpty: null, timeToFull: 1800 }, options),
+        'BAT(40% | 30m)');
+    t.equal('a full battery has no time',
+        formatBATTERY({ percent: 100, state: 'full', timeToEmpty: null, timeToFull: null }, options),
+        'BAT(100%)');
+    t.equal('battery percentage only',
+        formatBATTERY({ percent: 85, state: 'discharging', timeToEmpty: 5400 },
+            { ...options, battery: { percent: true, time: false } }),
+        'BAT(85%)');
+    t.equal('battery time only',
+        formatBATTERY({ percent: 85, state: 'discharging', timeToEmpty: 5400 },
+            { ...options, battery: { percent: false, time: true } }),
+        'BAT(1h 30m)');
+    t.equal('battery with no sample', formatBATTERY(null, options), '');
+    t.equal('battery time while discharging',
+        formatBatteryTime({ state: 'discharging', timeToEmpty: 600 }), '10m');
+    t.equal('battery time while charging',
+        formatBatteryTime({ state: 'charging', timeToFull: 1200 }), '20m');
+    t.equal('a full battery has no time to show',
+        formatBatteryTime({ state: 'full', timeToEmpty: 600, timeToFull: 600 }), '');
+    t.equal('a missing battery has no time to show', formatBatteryTime(null), '');
+
     // Label styles
     t.equal('the icon style drops the metric name',
         formatCPU({ usage: 10, clock: null, temp: null }, { ...options, labelStyle: 'symbol' }),
@@ -168,6 +200,9 @@ export function run() {
     // Dispatch
     t.equal('the dispatcher picks the cpu formatter',
         formatMetric('cpu', { usage: 10, clock: null, temp: null }, options), 'CPU(10%)');
+    t.equal('the dispatcher picks the battery formatter',
+        formatMetric('battery', { percent: 50, state: 'discharging', timeToEmpty: 300 }, options),
+        'BAT(50% | 5m)');
     t.equal('the dispatcher ignores unknown metrics',
         formatMetric('unknown', {}, options), '');
 
@@ -175,6 +210,7 @@ export function run() {
     t.equal('cpu percentage for the bar', metricPercent('cpu', { usage: 42 }), 42);
     t.equal('a sleeping gpu has no bar', metricPercent('gpu', { sleeping: true, usage: 90 }), 0);
     t.equal('ram percentage for the bar', metricPercent('ram', { percent: 51 }), 51);
+    t.equal('battery percentage for the bar', metricPercent('battery', { percent: 42 }), 42);
 
     return t.report();
 }

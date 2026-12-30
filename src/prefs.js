@@ -16,7 +16,7 @@ import {
 } from './prefs/rows.js';
 import { DEFAULT_ICONS, iconPresets } from './prefs/symbols.js';
 
-const METRIC_ORDER = ['cpu', 'gpu', 'ram', 'swap', 'disk', 'net'];
+const METRIC_ORDER = ['cpu', 'gpu', 'ram', 'swap', 'disk', 'net', 'battery'];
 
 export default class RezMonPreferences extends ExtensionPreferences {
     async fillPreferencesWindow(window) {
@@ -62,6 +62,11 @@ export default class RezMonPreferences extends ExtensionPreferences {
             [_('Space %'), 'disk-space-percent'],
         ]);
 
+        this._addMetricPage(window, settings, _('Battery'), 'battery-good-symbolic', 'battery', [
+            [_('Percentage'), 'battery-percent'],
+            [_('Time Remaining'), 'battery-time'],
+        ]);
+
         await this._addNetworkPage(window, settings);
         this._addAppearancePage(window, settings);
         this._addMiscPage(window, settings);
@@ -83,6 +88,7 @@ export default class RezMonPreferences extends ExtensionPreferences {
         group.add(createSwitchRow(_('Show SWAP'), settings, 'show-swap'));
         group.add(createSwitchRow(_('Show DISK'), settings, 'show-disk'));
         group.add(createSwitchRow(_('Show NET'), settings, 'show-net'));
+        group.add(createSwitchRow(_('Show Battery'), settings, 'show-battery'));
 
         const orderGroup = new Adw.PreferencesGroup({
             title: _('Metric Display Order'),
@@ -97,6 +103,7 @@ export default class RezMonPreferences extends ExtensionPreferences {
             swap: _('SWAP'),
             disk: _('Disk'),
             net: _('Network'),
+            battery: _('Battery'),
         });
     }
 

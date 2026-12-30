@@ -13,50 +13,65 @@ msgstr ""
 msgid "(Custom Icon Name)"
 msgstr ""
 
-#: src/prefs.js:135
+#: src/prefs.js:142
 msgid "(Offline)"
 msgstr ""
 
-#: src/prefs.js:212
+#: src/prefs.js:219
 msgid "Abbreviate units, tighten spacing, and use 8 pt text by default so every metric fits within the panel width limit."
 msgstr ""
 
-#: src/prefs.js:318
+#: src/prefs.js:325
 msgid "Alert Thresholds"
 msgstr ""
 
-#: src/prefs.js:151
+#: src/prefs.js:158
 msgid "Appearance"
 msgstr ""
 
-#: src/prefs.js:156
+#: src/prefs.js:163
 msgid "Appearance Settings"
 msgstr ""
 
-#: src/prefs.js:125
+#: src/prefs.js:132
 msgid "Auto (Default Route)"
 msgstr ""
 
-#: src/prefs.js:160
+#: src/panel/indicator.js:58
+msgid "Balanced"
+msgstr ""
+
+#: src/prefs/symbols.js:71
+#: src/prefs.js:65
+#: src/prefs.js:106
+msgid "Battery"
+msgstr ""
+
+#: src/prefs.js:167
 msgid "Brackets"
 msgstr ""
 
 #: src/prefs.js:28
-#: src/prefs.js:94
+#: src/prefs.js:100
 msgid "CPU"
 msgstr ""
 
-#: src/prefs/symbols.js:40
+#: src/prefs/symbols.js:41
 msgid "Camera"
 msgstr ""
 
-#: src/prefs.js:185
+#: src/prefs.js:192
 msgid "Celsius (°C)"
 msgstr ""
 
-#: src/prefs.js:289
-#: src/prefs.js:313
+#: src/prefs.js:296
+#: src/prefs.js:320
 msgid "Center"
+msgstr ""
+
+#: src/panel/dashboard.js:336
+#: src/prefs/symbols.js:72
+msgid "Charging"
 msgstr ""
 
 #: src/prefs.js:30
@@ -64,20 +79,20 @@ msgstr ""
 msgid "Clock"
 msgstr ""
 
-#: src/prefs.js:312
+#: src/prefs.js:319
 msgid "Clock Position"
 msgstr ""
 
-#: src/prefs.js:209
+#: src/prefs.js:216
 msgid "Compact Panel (Fit All Metrics)"
 msgstr ""
 
-#: src/prefs/symbols.js:32
-#: src/prefs/symbols.js:45
+#: src/prefs/symbols.js:33
+#: src/prefs/symbols.js:46
 msgid "Computer"
 msgstr ""
 
-#: src/prefs.js:283
+#: src/prefs.js:290
 msgid "Customize where RezMon sits in the top panel"
 msgstr ""
 
@@ -85,37 +100,37 @@ msgstr ""
 msgid "Custom…"
 msgstr ""
 
-#: src/prefs.js:170
+#: src/prefs.js:177
 msgid "Delimiter"
 msgstr ""
 
 #: src/prefs.js:57
-#: src/prefs.js:98
+#: src/prefs.js:104
 msgid "Disk"
 msgstr ""
 
-#: src/prefs.js:145
+#: src/prefs.js:152
 msgid "Download"
 msgstr ""
 
-#: src/prefs/symbols.js:34
+#: src/prefs/symbols.js:35
 msgid "Drive"
 msgstr ""
 
-#: src/prefs/symbols.js:54
+#: src/prefs/symbols.js:55
 msgid "Edit Paste"
 msgstr ""
 
-#: src/prefs.js:185
+#: src/prefs.js:192
 msgid "Fahrenheit (°F)"
 msgstr ""
 
-#: src/prefs/symbols.js:47
-#: src/prefs/symbols.js:52
+#: src/prefs/symbols.js:48
+#: src/prefs/symbols.js:53
 msgid "Flash Memory"
 msgstr ""
 
-#: src/prefs/symbols.js:60
+#: src/prefs/symbols.js:61
 msgid "Folder"
 msgstr ""
 
@@ -129,69 +144,78 @@ msgstr ""
 msgid "Free %"
 msgstr ""
 
+#: src/panel/dashboard.js:338
+#: src/prefs/symbols.js:73
+msgid "Full"
+msgstr ""
+
 #: src/panel/launchers.js:78
 msgid "GNOME System Monitor"
 msgstr ""
 
-#: src/prefs.js:204
+#: src/prefs.js:211
 msgid "GNOME limits each side of the panel to about half the screen width. Use compact values or a smaller text size to show every metric."
 msgstr ""
 
 #: src/prefs.js:34
-#: src/prefs.js:95
+#: src/prefs.js:101
 msgid "GPU"
 msgstr ""
 
-#: src/prefs.js:72
+#: src/prefs.js:77
 msgid "General"
 msgstr ""
 
-#: src/prefs/symbols.js:58
+#: src/prefs/symbols.js:59
 msgid "Hard Disk"
 msgstr ""
 
-#: src/prefs/symbols.js:41
+#: src/prefs/symbols.js:42
 msgid "Headphones"
 msgstr ""
 
-#: src/prefs.js:230
+#: src/prefs.js:237
 msgid "Icon for"
 msgstr ""
 
-#: src/prefs.js:195
+#: src/prefs.js:202
 msgid "Icons & Text"
 msgstr ""
 
-#: src/prefs.js:193
+#: src/prefs.js:200
 msgid "Icons Only"
 msgstr ""
 
-#: src/prefs.js:191
+#: src/prefs.js:198
 msgid "Label Style"
 msgstr ""
 
-#: src/prefs.js:289
-#: src/prefs.js:313
+#: src/prefs.js:296
+#: src/prefs.js:320
 msgid "Left"
 msgstr ""
 
-#: src/panel/indicator.js:201
+#: src/prefs/symbols.js:74
+msgid "Low"
+msgstr ""
+
+#: src/panel/indicator.js:321
 msgid "Maximum Performance"
 msgstr ""
 
-#: src/prefs.js:88
+#: src/prefs.js:94
 msgid "Metric Display Order"
 msgstr ""
 
-#: src/prefs.js:221
+#: src/prefs.js:228
 msgid "Metric Icons"
 msgstr ""
 
-#: src/prefs.js:266
+#: src/prefs.js:273
 msgid "Misc"
 msgstr ""
 
-#: src/prefs.js:271
+#: src/prefs.js:278
 msgid "Misc Settings"
 msgstr ""
 
@@ -199,58 +223,74 @@ msgstr ""
 msgid "Mission Center"
 msgstr ""
 
-#: src/prefs.js:139
+#: src/prefs.js:146
 msgid "Monitored Interface"
 msgstr ""
 
-#: src/prefs.js:99
-#: src/prefs.js:116
+#: src/prefs.js:105
+#: src/prefs.js:123
 msgid "Network"
 msgstr ""
 
-#: src/prefs.js:121
+#: src/prefs.js:128
 msgid "Network Settings"
 msgstr ""
 
-#: src/prefs.js:196
+#: src/prefs.js:203
 msgid "None (Value Only)"
 msgstr ""
 
-#: src/prefs.js:178
+#: src/prefs.js:185
 msgid "Normal"
 msgstr ""
 
-#: src/panel/indicator.js:148
+#: src/panel/indicator.js:183
 msgid "Open Settings"
 msgstr ""
 
-#: src/prefs.js:203
+#: src/prefs.js:210
 msgid "Panel Fit"
 msgstr ""
 
-#: src/prefs.js:295
+#: src/prefs.js:302
 msgid "Panel Order Index"
 msgstr ""
 
-#: src/prefs.js:282
-#: src/prefs.js:288
+#: src/prefs.js:289
+#: src/prefs.js:295
 msgid "Panel Position"
 msgstr ""
 
-#: src/prefs.js:215
+#: src/prefs.js:222
 msgid "Panel Text Size (pt, 0 = auto)"
 msgstr ""
 
-#: src/prefs.js:222
+#: src/prefs.js:66
+msgid "Percentage"
+msgstr ""
+
+#: src/panel/indicator.js:60
+msgid "Performance"
+msgstr ""
+
+#: src/prefs.js:229
 msgid "Pick the icon that marks each metric in the top panel"
 msgstr ""
 
-#: src/prefs/symbols.js:33
+#: src/panel/indicator.js:218
+msgid "Power Mode"
+msgstr ""
+
+#: src/panel/indicator.js:56
+msgid "Power Saver"
+msgstr ""
+
+#: src/prefs/symbols.js:34
 msgid "Preferences"
 msgstr ""
 
 #: src/prefs.js:43
-#: src/prefs.js:96
+#: src/prefs.js:102
 msgid "RAM"
 msgstr ""
 
@@ -258,25 +298,25 @@ msgstr ""
 msgid "Read Rate"
 msgstr ""
 
-#: src/prefs/symbols.js:53
-#: src/prefs/symbols.js:59
+#: src/prefs/symbols.js:54
+#: src/prefs/symbols.js:60
 msgid "Removable Media"
 msgstr ""
 
-#: src/prefs.js:89
+#: src/prefs.js:95
 msgid "Reorder how the metrics appear in the top panel"
 msgstr ""
 
-#: src/prefs.js:307
+#: src/prefs.js:314
 msgid "Reposition the System Clock"
 msgstr ""
 
 #: src/prefs/rows.js:240
-#: src/prefs.js:247
+#: src/prefs.js:254
 msgid "Reset"
 msgstr ""
 
-#: src/prefs.js:242
+#: src/prefs.js:249
 msgid "Reset Icons to Defaults"
 msgstr ""
 
@@ -288,52 +328,56 @@ msgstr ""
 msgid "Resources Monitor"
 msgstr ""
 
-#: src/prefs.js:302
+#: src/prefs.js:309
 msgid "RezMon does not move the clock unless this is turned on."
 msgstr ""
 
-#: src/prefs.js:313
+#: src/prefs.js:320
 msgid "Right"
 msgstr ""
 
-#: src/prefs.js:289
+#: src/prefs.js:296
 msgid "Right (Default)"
 msgstr ""
 
 #: src/prefs.js:50
-#: src/prefs.js:97
+#: src/prefs.js:103
 msgid "SWAP"
 msgstr ""
 
-#: src/prefs.js:80
-msgid "Show CPU"
-msgstr ""
-
-#: src/prefs.js:84
-msgid "Show DISK"
-msgstr ""
-
-#: src/prefs.js:81
-msgid "Show GPU"
+#: src/prefs.js:91
+msgid "Show Battery"
 msgstr ""
 
 #: src/prefs.js:85
+msgid "Show CPU"
+msgstr ""
+
+#: src/prefs.js:89
+msgid "Show DISK"
+msgstr ""
+
+#: src/prefs.js:86
+msgid "Show GPU"
+msgstr ""
+
+#: src/prefs.js:90
 msgid "Show NET"
 msgstr ""
 
-#: src/prefs.js:82
+#: src/prefs.js:87
 msgid "Show RAM"
 msgstr ""
 
-#: src/prefs.js:83
+#: src/prefs.js:88
 msgid "Show SWAP"
 msgstr ""
 
-#: src/prefs.js:178
+#: src/prefs.js:185
 msgid "Small"
 msgstr ""
 
-#: src/prefs/symbols.js:46
+#: src/prefs/symbols.js:47
 msgid "Solid State Drive"
 msgstr ""
 
@@ -349,17 +393,17 @@ msgstr ""
 msgid "Space Used"
 msgstr ""
 
-#: src/prefs.js:177
+#: src/prefs.js:184
 msgid "Spacing"
 msgstr ""
 
-#: src/prefs.js:301
+#: src/prefs.js:308
 msgid "System Clock Position"
 msgstr ""
 
 #: src/panel/launchers.js:116
-#: src/prefs/symbols.js:31
-#: src/prefs/symbols.js:48
+#: src/prefs/symbols.js:32
+#: src/prefs/symbols.js:49
 msgid "System Monitor"
 msgstr ""
 
@@ -368,47 +412,55 @@ msgstr ""
 msgid "Temperature"
 msgstr ""
 
-#: src/prefs.js:340
+#: src/prefs.js:347
 msgid "Temperature Critical Threshold (°C)"
 msgstr ""
 
-#: src/prefs.js:184
+#: src/prefs.js:191
 msgid "Temperature Unit"
 msgstr ""
 
-#: src/prefs.js:334
+#: src/prefs.js:341
 msgid "Temperature Warning Threshold (°C)"
 msgstr ""
 
-#: src/prefs.js:194
+#: src/prefs.js:201
 msgid "Text Only (CPU, GPU, RAM, ...)"
 msgstr ""
 
-#: src/panel/indicator.js:303
+#: src/panel/indicator.js:452
 msgid "The performance limit was not changed"
 msgstr ""
 
-#: src/prefs.js:77
+#: src/panel/indicator.js:285
+msgid "The power mode was not changed"
+msgstr ""
+
+#: src/prefs.js:67
+msgid "Time Remaining"
+msgstr ""
+
+#: src/prefs.js:82
 msgid "Toggle Components"
 msgstr ""
 
-#: src/prefs/symbols.js:65
+#: src/prefs/symbols.js:66
 msgid "Transmit Receive"
 msgstr ""
 
-#: src/panel/indicator.js:181
+#: src/panel/indicator.js:301
 msgid "Turbo Boost"
 msgstr ""
 
-#: src/panel/indicator.js:276
+#: src/panel/indicator.js:425
 msgid "Turbo Boost was not changed"
 msgstr ""
 
-#: src/prefs.js:275
+#: src/prefs.js:282
 msgid "Update Interval (sec)"
 msgstr ""
 
-#: src/prefs.js:146
+#: src/prefs.js:153
 msgid "Upload"
 msgstr ""
 
@@ -417,15 +469,15 @@ msgstr ""
 msgid "Usage %"
 msgstr ""
 
-#: src/prefs.js:328
+#: src/prefs.js:335
 msgid "Usage Critical Threshold (%)"
 msgstr ""
 
-#: src/prefs.js:322
+#: src/prefs.js:329
 msgid "Usage Warning Threshold (%)"
 msgstr ""
 
-#: src/prefs.js:243
+#: src/prefs.js:250
 msgid "Use the default icon for every metric"
 msgstr ""
 
@@ -451,27 +503,27 @@ msgstr ""
 msgid "VRAM Used"
 msgstr ""
 
-#: src/prefs/symbols.js:39
+#: src/prefs/symbols.js:40
 msgid "Video Devices"
 msgstr ""
 
-#: src/prefs/symbols.js:38
+#: src/prefs/symbols.js:39
 msgid "Video Display"
 msgstr ""
 
-#: src/panel/indicator.js:258
+#: src/panel/indicator.js:407
 msgid "Waiting for authentication…"
 msgstr ""
 
-#: src/prefs.js:178
+#: src/prefs.js:185
 msgid "Wide"
 msgstr ""
 
-#: src/prefs/symbols.js:64
+#: src/prefs/symbols.js:65
 msgid "Wired Network"
 msgstr ""
 
-#: src/prefs/symbols.js:66
+#: src/prefs/symbols.js:67
 msgid "Workgroup"
 msgstr ""
 
@@ -487,7 +539,7 @@ msgstr ""
 msgid "htop (Terminal)"
 msgstr ""
 
-#: src/prefs.js:171
+#: src/prefs.js:178
 msgid "space"
 msgstr ""
 

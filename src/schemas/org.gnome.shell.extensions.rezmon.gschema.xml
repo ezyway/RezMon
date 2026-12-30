@@ -55,6 +55,11 @@
     <key name="swap-percent" type="b"><default>true</default></key>
     <key name="swap-free-percent" type="b"><default>false</default></key>
 
+    <!-- Battery -->
+    <key name="show-battery" type="b"><default>false</default></key>
+    <key name="battery-percent" type="b"><default>true</default></key>
+    <key name="battery-time" type="b"><default>true</default></key>
+
     <!-- Disk -->
     <key name="disk-read" type="b"><default>true</default></key>
     <key name="disk-write" type="b"><default>true</default></key>
@@ -80,5 +85,6 @@
     <key name="symbol-swap" type="s"><default>"media-flash-symbolic"</default></key>
     <key name="symbol-disk" type="s"><default>"drive-harddisk-symbolic"</default></key>
     <key name="symbol-net" type="s"><default>"network-wired-symbolic"</default></key>
+    <key name="symbol-battery" type="s"><default>"battery-good-symbolic"</default></key>
   </schema>
 </schemalist>

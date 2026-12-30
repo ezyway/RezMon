@@ -17,7 +17,8 @@ RezMon/
 │   │   ├── formatters.js              # Turning samples into panel text
 │   │   ├── dashboard.js               # The system overview card in the dropdown menu
 │   │   ├── launchers.js               # Discovery and launching of system monitors
-│   │   └── turbo.js                   # The turbo boost controls
+│   │   ├── turbo.js                   # The turbo boost controls
+│   │   └── power.js                   # The power mode control
 │   ├── metrics/                       # Telemetry providers
 │   │   ├── cpu.js                     # /proc/stat, cpufreq, thermal zones
 │   │   ├── cpuinfo.js                 # The CPU model name and core count
@@ -26,7 +27,8 @@ RezMon/
 │   │   ├── swap.js                    # /proc/meminfo swap
 │   │   ├── disk.js                    # /proc/diskstats I/O & root storage
 │   │   ├── net.js                     # Routing priority & interface traffic
-│   │   └── top.js                     # Async process ranking via ps
+│   │   ├── battery.js                 # Battery state from UPower
+│   │   └── top.js                     # Process ranking from /proc
 │   ├── prefs/                         # Preferences-only modules
 │   │   ├── rows.js                    # The row builders used by prefs.js
 │   │   └── symbols.js                 # The symbolic icons offered per metric
@@ -34,6 +36,7 @@ RezMon/
 │   │   ├── file.js                    # Async file reading
 │   │   ├── dirs.js                    # Directory listing
 │   │   ├── format.js                  # Number and unit formatting
+│   │   ├── dbus.js                    # Async calls on the system bus
 │   │   └── compat.js                  # Shell version compatibility (shell only)
 │   ├── schemas/                       # GSettings schema definition
 │   │   └── org.gnome.shell.extensions.rezmon.gschema.xml
@@ -53,6 +56,8 @@ RezMon/
 │   ├── compile-locales.py             # Zero-dependency gettext compiler
 │   ├── make-pot.py                    # Extracts the translatable strings
 │   ├── check-translations.py          # Compares the catalogue with the template
+│   ├── check-imports.py               # Checks that imports resolve and are exported
+│   ├── check-methods.py               # Checks that calls to methods are defined
 │   └── install-test-copy.sh           # Installs the working tree under a test UUID
 ├── docs/                              # In-depth reference documentation
 ├── Makefile                           # Development automation
@@ -89,7 +94,7 @@ The provided `Makefile` automates all common development tasks:
 | **pot** | `make pot` | Scans all JS files and updates the gettext template `po/rezmon.pot`. |
 | **mo** | `make mo` | Compiles all `.po` files in `po/` to `.mo` binaries under `locale/`. |
 | **test** | `make test` | Runs the test suite under `gjs`. |
-| **lint** | `make lint` | Checks the JavaScript syntax, the GSettings schema and `metadata.json`. |
+| **lint** | `make lint` | Checks the JavaScript syntax, the GSettings schema, `metadata.json`, the imports and the method calls. |
 | **check** | `make check` | Runs `lint` and then `test`. |
 | **clean** | `make clean` | Cleans up the `build/` directory. |
 

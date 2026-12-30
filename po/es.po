@@ -354,3 +354,39 @@ msgstr "htop (Terminal)"
 
 msgid "space"
 msgstr "espacio"
+
+msgid "Balanced"
+msgstr "Equilibrado"
+
+msgid "Battery"
+msgstr "Batería"
+
+msgid "Charging"
+msgstr "Cargando"
+
+msgid "Full"
+msgstr "Completa"
+
+msgid "Low"
+msgstr "Baja"
+
+msgid "Percentage"
+msgstr "Porcentaje"
+
+msgid "Performance"
+msgstr "Rendimiento"
+
+msgid "Power Mode"
+msgstr "Modo de Energía"
+
+msgid "Power Saver"
+msgstr "Ahorro de Energía"
+
+msgid "Show Battery"
+msgstr "Mostrar Batería"
+
+msgid "The power mode was not changed"
+msgstr "El modo de energía no se ha cambiado"
+
+msgid "Time Remaining"
+msgstr "Tiempo Restante"

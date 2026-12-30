@@ -26,18 +26,19 @@ the theme can be typed in the custom field.
 ## 2. Metric Ordering & Component Visibility
 
 ### Component Toggles
-Under the **General** page, you can independently enable or disable any of the 6 core components on the status bar:
+Under the **General** page, you can independently enable or disable any of the 7 core components on the status bar:
 - **Show CPU**
 - **Show GPU**
 - **Show RAM**
 - **Show SWAP**
 - **Show DISK**
 - **Show NET**
+- **Show Battery**
 
 ### Dynamic Metric Sequence
 Under the **Metric Display Order** section on the General page, you can customize the order in which enabled metrics appear on your top panel.
 - Use the **Up (`▲`)** and **Down (`▼`)** buttons to arrange metrics into any order (e.g. `RAM` $\to$ `CPU` $\to$ `NET`).
-- Click **Reset** to restore the default sequence (`CPU` $\to$ `GPU` $\to$ `RAM` $\to$ `SWAP` $\to$ `DISK` $\to$ `NET`).
+- Click **Reset** to restore the default sequence (`CPU` $\to$ `GPU` $\to$ `RAM` $\to$ `SWAP` $\to$ `DISK` $\to$ `NET` $\to$ `BATTERY`).
 
 ---
 
@@ -161,3 +162,44 @@ changed by the user.
 If the authentication is cancelled, or the write fails, the switch goes back to
 the state the kernel reports and a notification says what happened.
 
+
+---
+
+## 8. Battery
+
+The battery is read from UPower over the system bus. On a machine without a
+battery the battery metric is left out, so nothing changes on a desktop.
+
+- **Show Battery** (General page) adds the battery to the panel. It is off by
+  default, because GNOME already shows the battery in its own quick settings.
+- **Battery** page: choose between the percentage and the time remaining. The
+  time is the time until empty while discharging and the time until full while
+  charging.
+
+In the panel the metric looks like `BAT(85% | 1h 30m)`, and the battery always
+has a row in the dropdown dashboard with a progress bar, the percentage and the
+time or the charging state.
+
+The battery is read from
+`/org/freedesktop/UPower/devices/DisplayDevice`, which is the battery as the
+desktop sees it: the combined view when a machine has more than one battery,
+and an empty one when it has none.
+
+---
+
+## 9. Power Mode
+
+power-profiles-daemon exposes the power mode as the `ActiveProfile` property of
+`org.freedesktop.UPower.PowerProfiles`. When the daemon is running, the dropdown
+menu gets a **Power Mode** submenu with the profiles it offers, usually:
+
+- **Power Saver**
+- **Balanced**
+- **Performance**
+
+The active profile is marked with a tick, and choosing another one switches to
+it straight away. Unlike the turbo boost controls, no password is needed: the
+daemon runs as the user's session service and accepts the change over D-Bus.
+
+The list of profiles comes from the daemon rather than from a fixed list, so a
+machine with a different set of profiles gets its own set in the menu.

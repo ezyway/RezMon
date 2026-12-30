@@ -13,6 +13,7 @@ export const DEFAULT_ICONS = {
     swap: 'media-flash-symbolic',
     disk: 'drive-harddisk-symbolic',
     net: 'network-wired-symbolic',
+    battery: 'battery-good-symbolic',
 };
 
 /**
@@ -64,6 +65,13 @@ export function iconPresets(metric) {
             [_('Wired Network'), 'network-wired-symbolic'],
             [_('Transmit Receive'), 'network-transmit-receive-symbolic'],
             [_('Workgroup'), 'network-workgroup-symbolic'],
+        ];
+    case 'battery':
+        return [
+            [_('Battery'), 'battery-good-symbolic'],
+            [_('Charging'), 'battery-full-charging-symbolic'],
+            [_('Full'), 'battery-full-symbolic'],
+            [_('Low'), 'battery-empty-symbolic'],
         ];
     default:
         return [];
