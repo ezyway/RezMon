@@ -203,3 +203,17 @@ daemon runs as the user's session service and accepts the change over D-Bus.
 
 The list of profiles comes from the daemon rather than from a fixed list, so a
 machine with a different set of profiles gets its own set in the menu.
+
+---
+
+## 10. Quick Settings Tile
+
+When the machine has a turbo boost to switch, RezMon also adds a **Turbo
+Boost** tile to the Quick Settings menu, next to the system toggles. It does
+the same thing as the switch in the extension menu: it shows whether the turbo
+boost is on and switches it when clicked. It is the same `TurboControl`, so
+the password prompt and the way failures are reported are the same.
+
+The tile is refreshed every time the Quick Settings menu opens, so it always
+shows what the kernel reports rather than what was last asked for. On a
+machine without the attribute the tile is not added.

@@ -18,7 +18,8 @@ RezMon/
 │   │   ├── dashboard.js               # The system overview card in the dropdown menu
 │   │   ├── launchers.js               # Discovery and launching of system monitors
 │   │   ├── turbo.js                   # The turbo boost controls
-│   │   └── power.js                   # The power mode control
+│   │   ├── power.js                   # The power mode control
+│   │   └── quickSettings.js           # The Quick Settings tile for the turbo boost
 │   ├── metrics/                       # Telemetry providers
 │   │   ├── cpu.js                     # /proc/stat, cpufreq, thermal zones
 │   │   ├── cpuinfo.js                 # The CPU model name and core count

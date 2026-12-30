@@ -449,10 +449,12 @@ msgid "Transmit Receive"
 msgstr ""
 
 #: src/panel/indicator.js:301
+#: src/panel/quickSettings.js:24
 msgid "Turbo Boost"
 msgstr ""
 
 #: src/panel/indicator.js:425
+#: src/panel/quickSettings.js:48
 msgid "Turbo Boost was not changed"
 msgstr ""
 

@@ -12,6 +12,7 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import { panel } from 'resource:///org/gnome/shell/ui/main.js';
 
 import { RezMonIndicator } from './panel/indicator.js';
+import { RezMonQuickSettings } from './panel/quickSettings.js';
 
 const DEFAULT_ICONS = {
     'symbol-cpu': 'utilities-system-monitor-symbolic',
@@ -20,6 +21,7 @@ const DEFAULT_ICONS = {
     'symbol-swap': 'media-flash-symbolic',
     'symbol-disk': 'drive-harddisk-symbolic',
     'symbol-net': 'network-wired-symbolic',
+    'symbol-battery': 'battery-good-symbolic',
 };
 
 export default class RezMonExtension extends Extension {
@@ -43,6 +45,19 @@ export default class RezMonExtension extends Extension {
 
         panel.addToStatusArea('RezMon', this._indicator, priority, position);
 
+        this._quickSettings = new RezMonQuickSettings();
+        this._quickSettingsMenuOpenId = 0;
+
+        if (this._quickSettings.quickSettingsItems.length > 0) {
+            panel.statusArea.quickSettings.addExternalIndicator(this._quickSettings);
+
+            this._quickSettingsMenuOpenId = panel.statusArea.quickSettings.menu.connect(
+                'open-state-changed', (menu, isOpen) => {
+                    if (isOpen)
+                        this._quickSettings.refresh();
+                });
+        }
+
         this._applyClockPlacement();
 
         this._settingsSignals.push(
@@ -58,6 +73,17 @@ export default class RezMonExtension extends Extension {
             this._settings.disconnect(id);
 
         this._settingsSignals = [];
+
+        if (this._quickSettingsMenuOpenId) {
+            panel.statusArea.quickSettings.menu.disconnect(this._quickSettingsMenuOpenId);
+            this._quickSettingsMenuOpenId = 0;
+        }
+
+        if (this._quickSettings) {
+            this._quickSettings.quickSettingsItems.forEach(item => item.destroy());
+            this._quickSettings.destroy();
+            this._quickSettings = null;
+        }
 
         this._restoreClockPlacement();
 

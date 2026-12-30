@@ -101,6 +101,7 @@
 - **v23 Code Health Overhaul**: Rebuilt the extension around small single-purpose modules, unified the metric provider API, removed every empty `catch` block and the `_destroyed` lifecycle flag, moved to real symbolic icons and the shell's own progress bar, and added a GJS test suite with `make check`.
 - **v23 Turbo Boost Controls**: A switch and a performance cap submenu in the dropdown menu, both driven by the kernel attributes in sysfs, plus a marker on the CPU chip while the processor is not at full power.
 - **v24 Process, Battery and Power**: Top processes are read straight from `/proc`, so the CPU column is instantaneous instead of `ps`'s lifetime average and the `ps` subprocess is gone. The battery comes from UPower over D-Bus, with an optional panel metric and a dashboard row. The dropdown menu gains a power mode submenu backed by power-profiles-daemon.
+- **v25 Quick Settings Tile**: The turbo boost switch is also offered as a Quick Settings toggle, kept in sync with the kernel every time the Quick Settings menu opens.
 
 ---
 

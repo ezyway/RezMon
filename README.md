@@ -17,7 +17,7 @@ A minimalist, high-performance system resource monitor for the GNOME Shell top p
 - **Battery**: Charge percentage and the time left while discharging or to full while charging, from UPower over D-Bus, as an optional panel metric and in the dashboard.
 - **Power Mode**: Switch between the power profiles that power-profiles-daemon offers (Power Saver, Balanced, Performance) from the dropdown menu.
 - **Live System Overview Dashboard**: Real-time popup overview with themed progress bars for all hardware, top 3 CPU and Memory processes, and quick-launch system monitors (*GNOME System Monitor, Resources, btop, htop*). The process list is read straight from `/proc`, so the CPU usage shows the current load of a process rather than its average since it started.
-- **Turbo Boost Controls**: On Intel hardware that exposes it, the dropdown menu gets a switch that turns the turbo boost on and off, and a submenu that caps the maximum performance. The CPU chip in the panel is marked while the processor is not running at full power.
+- **Turbo Boost Controls**: On Intel hardware that exposes it, the dropdown menu gets a switch that turns the turbo boost on and off, and a submenu that caps the maximum performance. The CPU chip in the panel is marked while the processor is not running at full power. The same turbo switch is also available as a **Quick Settings** tile next to the system toggles.
 - **Customizable Layout & Styling**:
   - Display modes: **Text Only** (`CPU`, `RAM`), **Icons Only**, **Icons & Text**, or **Value Only** (brackets only).
   - Dynamic drag/move metric ordering.

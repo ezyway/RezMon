@@ -13,7 +13,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIRECTORIES = [ROOT / "src"]
 
-# Methods that come from the base class rather than from the file itself.
+# Methods that come from the base class or from GObject rather than from the
+# file itself.
 INHERITED = {
     "getSettings",
     "initTranslations",
@@ -26,8 +27,18 @@ INHERITED = {
     "get_children",
     "get_n_children",
     "connect",
+    "connectObject",
     "disconnect",
+    "disconnectObject",
     "destroy",
+    "set",
+    "get",
+    "set_property",
+    "get_property",
+    "notify",
+    "bind_property",
+    "block_signal_handler",
+    "unblock_signal_handler",
 }
 
 DEFINED = [
