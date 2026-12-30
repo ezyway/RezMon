@@ -98,7 +98,7 @@ class DashboardRow {
      * @param {boolean} visible - whether the row is shown
      */
     setVisible(visible) {
-        this._box.set_visible(visible);
+        this._box.visible = visible;
     }
 }
 
@@ -324,14 +324,14 @@ export class Dashboard {
             const entries = lists[kind];
             const labels = this._processLabels[kind];
 
-            this._processHeaders[kind].set_visible(entries.length > 0);
+            this._processHeaders[kind].visible = entries.length > 0;
 
             for (let i = 0; i < PROCESS_COUNT; i++) {
                 const label = labels[i];
                 const entry = entries[i];
 
                 if (!entry) {
-                    label.set_visible(false);
+                    label.visible = false;
                     continue;
                 }
 
@@ -343,7 +343,7 @@ export class Dashboard {
                     ? `${Math.round(entry.cpu)}%`.padStart(4, ' ')
                     : `${entry.mem.toFixed(1)}%`.padStart(5, ' ');
 
-                label.set_visible(true);
+                label.visible = true;
                 label.clutter_text.set_markup(
                     `• ${GLib.markup_escape_text(paddedName, -1)} <b>${value}</b>`);
             }

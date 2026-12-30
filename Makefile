@@ -21,6 +21,12 @@ lint:
 	fi
 	glib-compile-schemas --strict --dry-run src/schemas/
 	python3 -m json.tool src/metadata.json > /dev/null
+	python3 scripts/check-imports.py
+	python3 scripts/check-methods.py
+	@if grep -rnE '\.(set|get)_visible\(|\.set_show_on_set_parent\(|\b(add|remove)_actor\(|Clutter\.(Container|Color|Image)\b' \
+		src/panel src/metrics src/utils src/extension.js; then \
+		echo "Removed Clutter API used in shell code (see above)"; exit 1; \
+	fi
 	echo "Lint passed"
 
 

@@ -337,7 +337,7 @@ export class RezMonIndicator extends Button {
                 return;
 
             if (ok) {
-                this._refreshPerformanceLimit();
+                this._refreshTurboState();
                 return;
             }
 
@@ -516,7 +516,7 @@ export class RezMonIndicator extends Button {
             const chip = this._chips[metric];
             const enabled = this._options.visible[metric];
 
-            chip.chip.set_visible(enabled);
+            chip.chip.visible = enabled;
 
             if (!enabled)
                 continue;
@@ -524,7 +524,7 @@ export class RezMonIndicator extends Button {
             const text = formatMetric(metric, this._metrics[metric], this._options);
             chip.label.clutter_text.set_markup(text);
 
-            chip.icon.set_visible(showIcons);
+            chip.icon.visible = showIcons;
             chip.icon.icon_name = this._icons[metric];
 
             if (text)

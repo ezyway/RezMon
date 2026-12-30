@@ -6,7 +6,7 @@ import Gtk from 'gi://Gtk';
 
 import { ExtensionPreferences, gettext as _ } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import { getAvailableInterfaces } from '../metrics/net.js';
+import { getAvailableInterfaces } from './metrics/net.js';
 import {
     createComboRow,
     createIconRow,
