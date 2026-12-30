@@ -1,7 +1,11 @@
 #!/bin/bash
-# Install the working tree under a throwaway UUID so that GNOME Shell imports
-# it as a brand new module (an extension can only be imported once per shell
-# session). Used to test changes without restarting the shell.
+# Install the working tree under a throwaway UUID.
+#
+# The copy gets its own UUID and its own GSettings schema, so it can be tried
+# out without touching the settings of the installed extension.
+#
+# Note that GNOME Shell only scans its extension directory when it starts, so
+# the copy needs a session restart before it appears in the shell.
 set -e
 
 UUID="rezmontest@azz.lol"

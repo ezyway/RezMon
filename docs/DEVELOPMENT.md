@@ -216,21 +216,36 @@ unzip -l rezmon@azz.lol.zip | grep gschemas.compiled || echo "Clean: Ready for E
 
 ---
 
-## 6. Testing Without Restarting the Shell
+## 6. Reloading After a Change
 
-GNOME Shell imports an extension module once per session, so an edited
-extension is not picked up by disabling and enabling it again. The shell has
-to be restarted, which means logging out and back in.
+GNOME Shell imports an extension module **once per session**:
 
-For a quicker loop, `scripts/install-test-copy.sh` installs the working tree
-under a throwaway UUID. A new UUID is a new module, so the shell loads the
-current code straight away:
+```js
+extensionModule = await import(extensionJs.get_uri());
+// Extensions can only be imported once, so add a property to avoid
+// attempting to re-import an extension.
+extension.isImported = true;
+```
+
+The module is cached by its URL for the lifetime of the shell process, so
+disabling and enabling the extension again runs the code that was loaded at
+the start of the session, not the code on disk. The `ReloadExtension` method
+of `org.gnome.Shell.Extensions` exists in the interface but is deprecated and
+does not work.
+
+That leaves one way to pick up a change:
+
+| Approach | What it does |
+| :--- | :--- |
+| **Log out and back in** | The only way to load new code. `loginctl terminate-session $(loginctl list-sessions --no-legend \| awk '$NF=="user"{print $1}')` ends the session; the next login loads the current files. |
+| **Restart the shell** | `Alt+F2` then `r` restarts GNOME Shell on X11. |
+| **A second extension** | `scripts/install-test-copy.sh` installs the working tree under a throwaway UUID, so it is a separate module with its own schema. It still needs a session restart to be picked up, but it keeps the settings of the installed extension untouched while a change is being tried out. |
+
+The test copy uses its own schema, so it does not touch the settings of the
+installed extension:
 
 ```bash
 ./scripts/install-test-copy.sh
 gnome-extensions enable rezmontest@azz.lol
 journalctl _COMM=gnome-shell -f
 ```
-
-The test copy uses its own schema, so it does not touch the settings of the
-installed extension.
