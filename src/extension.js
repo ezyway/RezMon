@@ -1,150 +1,203 @@
 /*
+ * RezMon - a resource monitor for the GNOME Shell top panel.
+ *
  * Author: AZZlOl
- * Description: Displays CPU(use percentage, average clock speed, temp), RAM(Used, Free),
- * NET(Download, Upload) usage on the top bar.
- * Version: 22
- * GNOME Shell Tested: 51
- * GNOME Shell Supported: 45, 46, 47, 48, 49, 50, 51
  * GitHub: https://github.com/ezyway/RezMon
- * 
- * Credits: Michael Knap - System Monitor Tray Indicator - https://github.com/michaelknap/gnome-system-monitor-indicator
+ *
+ * Credits: Michael Knap - System Monitor Tray Indicator
+ *          https://github.com/michaelknap/gnome-system-monitor-indicator
  * License: MIT License
  */
-
-import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 import { panel } from 'resource:///org/gnome/shell/ui/main.js';
 
-import { RezMonIndicator } from './indicator.js';
+import { RezMonIndicator } from './panel/indicator.js';
+
+const DEFAULT_ICONS = {
+    'symbol-cpu': 'utilities-system-monitor-symbolic',
+    'symbol-gpu': 'video-display-symbolic',
+    'symbol-ram': 'computer-symbolic',
+    'symbol-swap': 'media-flash-symbolic',
+    'symbol-disk': 'drive-harddisk-symbolic',
+    'symbol-net': 'network-wired-symbolic',
+};
 
 export default class RezMonExtension extends Extension {
-
-    _indicator = null;
-    _settings = null;
-    _settingsSignals = [];
-    _originalClockBox = null;
-    _originalClockIndex = 0;
-
     enable() {
         this.initTranslations();
-        this._settings = this.getSettings('org.gnome.shell.extensions.rezmon');
+
+        this._settings = this.getSettings();
+        this._settingsSignals = [];
+        this._clockPlacement = null;
+
+        this._migrateIcons();
+
         this._indicator = new RezMonIndicator(this, this._settings);
 
-        // Record original clock location before modifying positions
-        const dateMenu = panel.statusArea.dateMenu;
-        if (dateMenu && dateMenu.container) {
-            const parent = dateMenu.container.get_parent();
-            if (parent) {
-                this._originalClockBox = parent;
-                this._originalClockIndex = parent.get_children().indexOf(dateMenu.container);
-            }
-        }
+        // Remember where the clock lives before anything moves it, so that it
+        // can be put back when the extension is disabled.
+        this._captureClockPlacement();
 
-        const pos = this._settings.get_string('panel-position') || 'right';
+        const position = this._settings.get_string('panel-position') || 'right';
         const priority = this._settings.get_int('panel-priority');
 
-        panel.addToStatusArea('RezMon', this._indicator, priority, pos);
+        panel.addToStatusArea('RezMon', this._indicator, priority, position);
 
-        // Apply clock position if requested
-        this._applyClockPosition();
+        this._applyClockPlacement();
 
-        // Listen for setting changes
         this._settingsSignals.push(
             this._settings.connect('changed::panel-position', () => this._applyIndicatorPosition()),
             this._settings.connect('changed::panel-priority', () => this._applyIndicatorPosition()),
-            this._settings.connect('changed::clock-position', () => this._applyClockPosition())
+            this._settings.connect('changed::reposition-clock', () => this._applyClockPlacement()),
+            this._settings.connect('changed::clock-position', () => this._applyClockPlacement()),
         );
     }
 
-    _applyIndicatorPosition() {
-        if (!this._indicator || !this._indicator.container)
-            return;
+    disable() {
+        for (const id of this._settingsSignals)
+            this._settings.disconnect(id);
 
-        const pos = this._settings.get_string('panel-position') || 'right';
-        const priority = this._settings.get_int('panel-priority');
-        this._moveContainerToBox(this._indicator.container, pos, priority);
+        this._settingsSignals = [];
+
+        this._restoreClockPlacement();
+
+        this._indicator.destroy();
+        this._indicator = null;
+
+        this._settings = null;
     }
 
-    _applyClockPosition() {
-        const dateMenu = panel.statusArea.dateMenu;
-        if (!dateMenu || !dateMenu.container)
+    /**
+     * Replace metric icons that are not symbolic icon names.
+     *
+     * Earlier releases stored emoji in these keys, which the panel cannot
+     * draw as an icon, so anything that is not an icon name is reset.
+     */
+    _migrateIcons() {
+        for (const [key, fallback] of Object.entries(DEFAULT_ICONS)) {
+            const value = this._settings.get_string(key);
+
+            if (!/^[a-z0-9-]+-symbolic$/.test(value))
+                this._settings.set_string(key, fallback);
+        }
+    }
+
+    /**
+     * Move the indicator to the panel box the user picked.
+     */
+    _applyIndicatorPosition() {
+        if (!this._indicator?.container)
             return;
 
-        const clockPos = this._settings.get_string('clock-position') || 'center';
+        const position = this._settings.get_string('panel-position') || 'right';
+        const priority = this._settings.get_int('panel-priority');
+
         const boxes = {
             left: panel._leftBox,
             center: panel._centerBox,
             right: panel._rightBox,
         };
-        const targetBox = boxes[clockPos] || panel._centerBox;
-        const container = dateMenu.container;
-        const currentParent = container.get_parent();
+        const target = boxes[position] ?? panel._rightBox;
+        const container = this._indicator.container;
+        const current = container.get_parent();
 
-        if (currentParent === targetBox)
+        if (current === target && priority === 0)
             return;
 
-        if (currentParent)
-            currentParent.remove_child(container);
+        if (current)
+            current.remove_child(container);
 
-        // For left: index 1 (after activities / workspace pill) if available, else 0
-        // For right: index 0 (leftmost on right side)
-        // For center: index 0
-        const targetIndex = (clockPos === 'left' && targetBox.get_n_children() > 0) ? 1 : 0;
-        targetBox.insert_child_at_index(container, targetIndex);
+        const index = Math.min(Math.max(0, priority), target.get_n_children());
+        target.insert_child_at_index(container, index);
     }
 
-    _moveContainerToBox(container, boxName, priority = 0) {
+    /**
+     * Record where the system clock currently sits in the panel.
+     */
+    _captureClockPlacement() {
+        const dateMenu = panel.statusArea.dateMenu;
+        const container = dateMenu?.container;
+
         if (!container)
             return;
 
+        const parent = container.get_parent();
+        if (!parent)
+            return;
+
+        this._clockPlacement = {
+            parent,
+            index: parent.get_children().indexOf(container),
+        };
+    }
+
+    /**
+     * Put the system clock back where it was found.
+     */
+    _restoreClockPlacement() {
+        const placement = this._clockPlacement;
+        this._clockPlacement = null;
+
+        if (!placement)
+            return;
+
+        const dateMenu = panel.statusArea.dateMenu;
+        const container = dateMenu?.container;
+
+        if (!container)
+            return;
+
+        const current = container.get_parent();
+        if (current === placement.parent)
+            return;
+
+        if (current)
+            current.remove_child(container);
+
+        const index = Math.min(placement.index, placement.parent.get_n_children());
+        placement.parent.insert_child_at_index(container, index);
+    }
+
+    /**
+     * Move the system clock, if the user asked for it.
+     *
+     * Repositioning the clock is off by default, because it changes a part of
+     * the shell that belongs to GNOME rather than to this extension.
+     */
+    _applyClockPlacement() {
+        if (!this._settings.get_boolean('reposition-clock')) {
+            this._restoreClockPlacement();
+            return;
+        }
+
+        if (!this._clockPlacement)
+            this._captureClockPlacement();
+
+        const dateMenu = panel.statusArea.dateMenu;
+        const container = dateMenu?.container;
+
+        if (!container)
+            return;
+
+        const position = this._settings.get_string('clock-position') || 'center';
+
         const boxes = {
             left: panel._leftBox,
             center: panel._centerBox,
             right: panel._rightBox,
         };
-        const targetBox = boxes[boxName] || panel._rightBox;
-        const currentParent = container.get_parent();
+        const target = boxes[position] ?? panel._centerBox;
+        const current = container.get_parent();
 
-        if (currentParent)
-            currentParent.remove_child(container);
+        if (current === target)
+            return;
 
-        const nChildren = targetBox.get_n_children();
-        const idx = Math.min(Math.max(0, priority), nChildren);
-        targetBox.insert_child_at_index(container, idx);
-    }
+        if (current)
+            current.remove_child(container);
 
-    disable() {
-        // Disconnect settings signals
-        if (this._settings) {
-            for (const id of this._settingsSignals) {
-                this._settings.disconnect(id);
-            }
-            this._settingsSignals = [];
-        }
-
-        // Restore clock to original position
-        if (this._originalClockBox) {
-            const dateMenu = panel.statusArea.dateMenu;
-            if (dateMenu && dateMenu.container) {
-                const container = dateMenu.container;
-                const currentParent = container.get_parent();
-                if (currentParent !== this._originalClockBox) {
-                    if (currentParent)
-                        currentParent.remove_child(container);
-                    const idx = Math.min(
-                        Math.max(0, this._originalClockIndex ?? 0),
-                        this._originalClockBox.get_n_children()
-                    );
-                    this._originalClockBox.insert_child_at_index(container, idx);
-                }
-            }
-            this._originalClockBox = null;
-        }
-
-        if (this._indicator) {
-            this._indicator.destroy();
-            this._indicator = null;
-        }
-
-        this._settings = null;
+        // On the left the clock goes after the activities button, so that it
+        // does not cover it.
+        const index = position === 'left' && target.get_n_children() > 0 ? 1 : 0;
+        target.insert_child_at_index(container, index);
     }
 }

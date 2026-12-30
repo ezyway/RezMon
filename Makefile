@@ -5,7 +5,26 @@ BUILD := build/$(UUID)
 
 SRC := $(shell find src -type f)
 
-.PHONY: build install reload uninstall zip clean pot mo
+.PHONY: build install reload uninstall zip clean pot mo test lint check
+
+
+test:
+	gjs -m tests/run.js
+
+
+lint:
+	@if command -v node >/dev/null; then \
+		for f in $$(find src tests -name '*.js'); do \
+			node --check "$$f" || exit 1; \
+		done; \
+		echo "JavaScript syntax OK"; \
+	fi
+	glib-compile-schemas --strict --dry-run src/schemas/
+	python3 -m json.tool src/metadata.json > /dev/null
+	echo "Lint passed"
+
+
+check: lint test
 
 
 build: $(SRC)
@@ -25,9 +44,13 @@ build: $(SRC)
 
 
 install: build
-	rm -rf $(EXTDIR)
-	mkdir -p $(EXTDIR)
-	cp -r $(BUILD)/* $(EXTDIR)
+	@mkdir -p $(EXTDIR)
+	@for entry in $(EXTDIR)/*; do \
+		[ -e "$$entry" ] || continue; \
+		rel=$${entry#$(EXTDIR)/}; \
+		if [ ! -e "$(BUILD)/$$rel" ]; then rm -rf "$$entry"; fi; \
+	done
+	cp -r $(BUILD)/. $(EXTDIR)/
 
 	gnome-extensions disable $(UUID) 2>/dev/null || true
 	gnome-extensions enable $(UUID) 2>/dev/null || true
@@ -58,7 +81,7 @@ clean:
 	rm -rf build
 
 pot:
-	python3 -c "import re, glob, os; strings = sorted(set(re.findall(r'_\([\"\'](.*?)[\"\']\)', ''.join(open(p, encoding='utf-8').read() for p in glob.glob('src/**/*.js', recursive=True) + glob.glob('src/*.js'))))); os.makedirs('po', exist_ok=True); f = open('po/rezmon.pot', 'w', encoding='utf-8'); f.write('# RezMon POT\nmsgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\n'); [f.write(f'msgid \"{s}\"\nmsgstr \"\"\n\n') for s in strings if s]; print(f'Updated po/rezmon.pot with {len(strings)} strings')"
+	python3 scripts/make-pot.py
 
 mo:
 	python3 scripts/compile-locales.py

@@ -5,44 +5,229 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rezmon\n"
 "Report-Msgid-Bugs-To: https://github.com/ezyway/RezMon\n"
-"POT-Creation-Date: 2026-11-08 18:30+0530\n"
-"Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
 
-msgid "General"
-msgstr "General"
+msgid "(Custom Icon Name)"
+msgstr "(Nombre de Icono Personalizado)"
 
-msgid "CPU"
-msgstr "CPU"
+msgid "(Offline)"
+msgstr "(Sin Conexión)"
 
-msgid "GPU"
-msgstr "GPU"
+msgid "Abbreviate units, tighten spacing, and use 8 pt text by default so every metric fits within the panel width limit."
+msgstr "Abrevia las unidades, reduce el espaciado y usa texto de 8 pt por defecto para que todas las métricas quepan en el panel."
 
-msgid "RAM"
-msgstr "RAM"
-
-msgid "SWAP"
-msgstr "SWAP"
-
-msgid "Disk"
-msgstr "Disco"
-
-msgid "Network"
-msgstr "Red"
+msgid "Alert Thresholds"
+msgstr "Umbrales de Alerta"
 
 msgid "Appearance"
 msgstr "Apariencia"
 
+msgid "Appearance Settings"
+msgstr "Ajustes de Apariencia"
+
+msgid "Auto (Default Route)"
+msgstr "Automático (Ruta por Defecto)"
+
+msgid "Brackets"
+msgstr "Paréntesis"
+
+msgid "CPU"
+msgstr "CPU"
+
+msgid "Camera"
+msgstr "Cámara"
+
+msgid "Celsius (°C)"
+msgstr "Celsius (°C)"
+
+msgid "Center"
+msgstr "Centro"
+
+msgid "Clock"
+msgstr "Reloj"
+
+msgid "Clock Position"
+msgstr "Posición del Reloj"
+
+msgid "Compact Panel (Fit All Metrics)"
+msgstr "Panel Compacto (Mostrar Todas las Métricas)"
+
+msgid "Computer"
+msgstr "Ordenador"
+
+msgid "Custom…"
+msgstr "Personalizado…"
+
+msgid "Customize where RezMon sits in the top panel"
+msgstr "Personaliza la posición de RezMon en el panel superior"
+
+msgid "Delimiter"
+msgstr "Separador"
+
+msgid "Disk"
+msgstr "Disco"
+
+msgid "Download"
+msgstr "Descarga"
+
+msgid "Drive"
+msgstr "Unidad"
+
+msgid "Edit Paste"
+msgstr "Editar y Pegar"
+
+msgid "Fahrenheit (°F)"
+msgstr "Fahrenheit (°F)"
+
+msgid "Flash Memory"
+msgstr "Memoria Flash"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Free"
+msgstr "Libre"
+
+msgid "Free %"
+msgstr "% Libre"
+
+msgid "GNOME System Monitor"
+msgstr "Monitor de Sistema de GNOME"
+
+msgid "GNOME limits each side of the panel to about half the screen width. Use compact values or a smaller text size to show every metric."
+msgstr "GNOME limita cada lado del panel a aproximadamente la mitad del ancho de la pantalla. Usa valores compactos o un tamaño de texto menor para mostrar todas las métricas."
+
+msgid "GPU"
+msgstr "GPU"
+
+msgid "General"
+msgstr "General"
+
+msgid "Hard Disk"
+msgstr "Disco Duro"
+
+msgid "Headphones"
+msgstr "Auriculares"
+
+msgid "Icon for"
+msgstr "Icono para"
+
+msgid "Icons & Text"
+msgstr "Iconos y Texto"
+
+msgid "Icons Only"
+msgstr "Solo Iconos"
+
+msgid "Label Style"
+msgstr "Estilo de Etiqueta"
+
+msgid "Left"
+msgstr "Izquierda"
+
+msgid "Metric Display Order"
+msgstr "Orden de las Métricas"
+
+msgid "Metric Icons"
+msgstr "Iconos de las Métricas"
+
 msgid "Misc"
 msgstr "Varios"
+
+msgid "Misc Settings"
+msgstr "Ajustes Varios"
+
+msgid "Mission Center"
+msgstr "Mission Center"
+
+msgid "Monitored Interface"
+msgstr "Interfaz Monitorizada"
+
+msgid "Network"
+msgstr "Red"
+
+msgid "Network Settings"
+msgstr "Ajustes de Red"
+
+msgid "None (Value Only)"
+msgstr "Ninguno (Solo Valor)"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Open Settings"
+msgstr "Abrir Ajustes"
+
+msgid "Panel Fit"
+msgstr "Ajuste del Panel"
+
+msgid "Panel Order Index"
+msgstr "Índice de Orden del Panel"
+
+msgid "Panel Position"
+msgstr "Posición del Panel"
+
+msgid "Panel Text Size (pt, 0 = auto)"
+msgstr "Tamaño del Texto del Panel (pt, 0 = automático)"
+
+msgid "Pick the icon that marks each metric in the top panel"
+msgstr "Elige el icono que marca cada métrica en el panel superior"
+
+msgid "Preferences"
+msgstr "Preferencias"
+
+msgid "RAM"
+msgstr "RAM"
+
+msgid "Read Rate"
+msgstr "Tasa de Lectura"
+
+msgid "Reorder how the metrics appear in the top panel"
+msgstr "Reordena cómo aparecen las métricas en el panel superior"
+
+msgid "Removable Media"
+msgstr "Medio Extraíble"
+
+msgid "Reposition the System Clock"
+msgstr "Reposicionar el Reloj del Sistema"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Reset Icons to Defaults"
+msgstr "Restablecer Iconos a los Predeterminados"
+
+msgid "Reset to Default Order"
+msgstr "Restablecer al Orden Predeterminado"
+
+msgid "Resources Monitor"
+msgstr "Monitor de Recursos"
+
+msgid "RezMon does not move the clock unless this is turned on."
+msgstr "RezMon no mueve el reloj a menos que se active esta opción."
+
+msgid "Right"
+msgstr "Derecha"
+
+msgid "Right (Default)"
+msgstr "Derecha (Predeterminado)"
+
+msgid "SWAP"
+msgstr "SWAP"
 
 msgid "Show CPU"
 msgstr "Mostrar CPU"
 
+msgid "Show DISK"
+msgstr "Mostrar DISCO"
+
 msgid "Show GPU"
 msgstr "Mostrar GPU"
+
+msgid "Show NET"
+msgstr "Mostrar RED"
 
 msgid "Show RAM"
 msgstr "Mostrar RAM"
@@ -50,29 +235,107 @@ msgstr "Mostrar RAM"
 msgid "Show SWAP"
 msgstr "Mostrar SWAP"
 
-msgid "Show DISK"
-msgstr "Mostrar Disco"
+msgid "Small"
+msgstr "Pequeño"
 
-msgid "Show NET"
-msgstr "Mostrar Red"
+msgid "Solid State Drive"
+msgstr "Unidad de Estado Sólido"
 
-msgid "Metric Display Order"
-msgstr "Orden de Métricas"
+msgid "Space %"
+msgstr "% de Espacio"
 
-msgid "Reorder how metrics appear on the top bar"
-msgstr "Reordenar las métricas en la barra superior"
+msgid "Space Free"
+msgstr "Espacio Libre"
 
-msgid "Reset to Default Order"
-msgstr "Restablecer Orden Predeterminado"
+msgid "Space Used"
+msgstr "Espacio Usado"
 
-msgid "Open Settings"
-msgstr "Abrir Configuración"
+msgid "Spacing"
+msgstr "Espaciado"
+
+msgid "System Clock Position"
+msgstr "Posición del Reloj del Sistema"
 
 msgid "System Monitor"
 msgstr "Monitor del Sistema"
 
-msgid "Show Hover Tooltip"
-msgstr "Mostrar Descripción Emergente"
+msgid "Temperature"
+msgstr "Temperatura"
+
+msgid "Temperature Critical Threshold (°C)"
+msgstr "Umbral Crítico de Temperatura (°C)"
 
 msgid "Temperature Unit"
 msgstr "Unidad de Temperatura"
+
+msgid "Temperature Warning Threshold (°C)"
+msgstr "Umbral de Advertencia de Temperatura (°C)"
+
+msgid "Text Only (CPU, GPU, RAM, ...)"
+msgstr "Solo Texto (CPU, GPU, RAM, ...)"
+
+msgid "Toggle Components"
+msgstr "Mostrar Componentes"
+
+msgid "Transmit Receive"
+msgstr "Transmitir y Recibir"
+
+msgid "Update Interval (sec)"
+msgstr "Intervalo de Actualización (seg)"
+
+msgid "Upload"
+msgstr "Subida"
+
+msgid "Usage %"
+msgstr "% de Uso"
+
+msgid "Usage Critical Threshold (%)"
+msgstr "Umbral Crítico de Uso (%)"
+
+msgid "Usage Warning Threshold (%)"
+msgstr "Umbral de Advertencia de Uso (%)"
+
+msgid "Use the default icon for every metric"
+msgstr "Usa el icono predeterminado para cada métrica"
+
+msgid "Used"
+msgstr "Usado"
+
+msgid "Used %"
+msgstr "% Usado"
+
+msgid "VRAM Free"
+msgstr "VRAM Libre"
+
+msgid "VRAM Percent"
+msgstr "% de VRAM"
+
+msgid "VRAM Used"
+msgstr "VRAM Usada"
+
+msgid "Video Devices"
+msgstr "Dispositivos de Vídeo"
+
+msgid "Video Display"
+msgstr "Pantalla de Vídeo"
+
+msgid "Wide"
+msgstr "Amplio"
+
+msgid "Wired Network"
+msgstr "Red por Cable"
+
+msgid "Workgroup"
+msgstr "Grupo de Trabajo"
+
+msgid "Write Rate"
+msgstr "Tasa de Escritura"
+
+msgid "btop (Terminal)"
+msgstr "btop (Terminal)"
+
+msgid "htop (Terminal)"
+msgstr "htop (Terminal)"
+
+msgid "space"
+msgstr "espacio"

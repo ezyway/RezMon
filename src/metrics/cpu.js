@@ -1,228 +1,210 @@
-import Gio from 'gi://Gio';
+/*
+ * CPU metrics: overall usage, average core clock and package temperature.
+ */
 import GLib from 'gi://GLib';
+
+import { listDirectory } from '../utils/dirs.js';
 import { readFile, readFileLines } from '../utils/file.js';
 
-let cachedThermalPath = undefined;
+const THERMAL_BASE = '/sys/class/thermal';
+const HWMON_BASE = '/sys/class/hwmon';
 
-async function findThermalPath() {
-    const preferredTypes = ['x86_pkg_temp', 'coretemp', 'k10temp', 'cpu_thermal', 'cpu-thermal', 'soc_thermal'];
-    const tzBase = '/sys/class/thermal';
-    const tzDir = Gio.File.new_for_path(tzBase);
+const PREFERRED_THERMAL_TYPES = [
+    'x86_pkg_temp',
+    'coretemp',
+    'k10temp',
+    'cpu_thermal',
+    'cpu-thermal',
+    'soc_thermal',
+];
 
-    try {
-        if (tzDir.query_exists(null)) {
-            let enumerator = null;
-            const zones = [];
-            try {
-                enumerator = tzDir.enumerate_children(
-                    'standard::name',
-                    Gio.FileQueryInfoFlags.NONE,
-                    null
-                );
-                let info;
-                while ((info = enumerator.next_file(null)) !== null) {
-                    const name = info.get_name();
-                    if (name.startsWith('thermal_zone')) {
-                        zones.push(name);
-                    }
-                }
-            } finally {
-                if (enumerator) {
-                    try { enumerator.close(null); } catch (_) {}
-                }
-            }
+let cachedThermalPath;
 
-            zones.sort((a, b) => {
-                const numA = parseInt(a.replace('thermal_zone', ''), 10) || 0;
-                const numB = parseInt(b.replace('thermal_zone', ''), 10) || 0;
-                return numA - numB;
-            });
+/**
+ * Find the sysfs file that holds the CPU package temperature.
+ *
+ * @param {Gio.Cancellable|null} cancellable - cancels the pending reads
+ * @returns {Promise<string|null>} the path of the temperature file
+ */
+async function findThermalPath(cancellable) {
+    const zones = listDirectory(THERMAL_BASE)
+        .filter(name => name.startsWith('thermal_zone'))
+        .sort((a, b) => {
+            const first = parseInt(a.replace('thermal_zone', ''), 10) || 0;
+            const second = parseInt(b.replace('thermal_zone', ''), 10) || 0;
+            return first - second;
+        });
 
-            // 1. Look for preferred type
-            for (const pref of preferredTypes) {
-                for (const zone of zones) {
-                    const typePath = `${tzBase}/${zone}/type`;
-                    const typeStr = await readFile(typePath);
-                    if (typeStr && typeStr.trim().toLowerCase() === pref) {
-                        const tempPath = `${tzBase}/${zone}/temp`;
-                        if (GLib.file_test(tempPath, GLib.FileTest.EXISTS)) {
-                            return tempPath;
-                        }
-                    }
-                }
-            }
+    for (const preferred of PREFERRED_THERMAL_TYPES) {
+        for (const zone of zones) {
+            const type = await readFile(`${THERMAL_BASE}/${zone}/type`, cancellable);
+            if (!type || type.trim().toLowerCase() !== preferred)
+                continue;
 
-            // 2. Fallback to any thermal_zone temp
-            for (const zone of zones) {
-                const tempPath = `${tzBase}/${zone}/temp`;
-                if (GLib.file_test(tempPath, GLib.FileTest.EXISTS)) {
-                    return tempPath;
-                }
-            }
+            const path = `${THERMAL_BASE}/${zone}/temp`;
+            if (GLib.file_test(path, GLib.FileTest.EXISTS))
+                return path;
         }
-    } catch (e) {}
-
-    // 3. Fallback to /sys/class/hwmon
-    const hwmonBase = '/sys/class/hwmon';
-    const hwmonDir = Gio.File.new_for_path(hwmonBase);
-    try {
-        if (hwmonDir.query_exists(null)) {
-            let enumerator = null;
-            try {
-                enumerator = hwmonDir.enumerate_children(
-                    'standard::name',
-                    Gio.FileQueryInfoFlags.NONE,
-                    null
-                );
-                let info;
-                while ((info = enumerator.next_file(null)) !== null) {
-                    const name = info.get_name();
-                    if (name.startsWith('hwmon')) {
-                        const nameFile = `${hwmonBase}/${name}/name`;
-                        const nameStr = await readFile(nameFile);
-                        if (nameStr) {
-                            const devName = nameStr.trim().toLowerCase();
-                            if (['coretemp', 'k10temp', 'cpu'].some(p => devName.includes(p))) {
-                                for (let i = 1; i <= 5; i++) {
-                                    const inputPath = `${hwmonBase}/${name}/temp${i}_input`;
-                                    if (GLib.file_test(inputPath, GLib.FileTest.EXISTS)) {
-                                        return inputPath;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } finally {
-                if (enumerator) {
-                    try { enumerator.close(null); } catch (_) {}
-                }
-            }
-        }
-    } catch (e) {}
-
-    const defaultZone = '/sys/class/thermal/thermal_zone0/temp';
-    if (GLib.file_test(defaultZone, GLib.FileTest.EXISTS)) {
-        return defaultZone;
     }
+
+    for (const zone of zones) {
+        const path = `${THERMAL_BASE}/${zone}/temp`;
+        if (GLib.file_test(path, GLib.FileTest.EXISTS))
+            return path;
+    }
+
+    const hwmon = listDirectory(HWMON_BASE).filter(name => name.startsWith('hwmon'));
+
+    for (const name of hwmon) {
+        const device = await readFile(`${HWMON_BASE}/${name}/name`, cancellable);
+        if (!device)
+            continue;
+
+        const deviceName = device.trim().toLowerCase();
+        if (!['coretemp', 'k10temp', 'cpu'].some(part => deviceName.includes(part)))
+            continue;
+
+        for (let input = 1; input <= 5; input++) {
+            const path = `${HWMON_BASE}/${name}/temp${input}_input`;
+            if (GLib.file_test(path, GLib.FileTest.EXISTS))
+                return path;
+        }
+    }
+
+    const fallback = `${THERMAL_BASE}/thermal_zone0/temp`;
+    if (GLib.file_test(fallback, GLib.FileTest.EXISTS))
+        return fallback;
 
     return null;
 }
 
-async function getThermalPath() {
-    if (cachedThermalPath !== undefined) {
-        return cachedThermalPath;
-    }
-    cachedThermalPath = await findThermalPath();
+/**
+ * Get the path of the CPU temperature file, caching the lookup.
+ *
+ * @param {Gio.Cancellable|null} cancellable - cancels the pending reads
+ * @returns {Promise<string|null>} the path of the temperature file
+ */
+async function getThermalPath(cancellable) {
+    if (cachedThermalPath === undefined)
+        cachedThermalPath = await findThermalPath(cancellable);
+
     return cachedThermalPath;
 }
 
-async function getCPUClock() {
-    // 1. Try standard Linux cpufreq sysfs interface (scaling_cur_freq in kHz)
-    const freqPaths = [
+/**
+ * Read the current CPU clock in GHz.
+ *
+ * @param {Gio.Cancellable|null} cancellable - cancels the pending reads
+ * @returns {Promise<number|null>} the clock speed in GHz
+ */
+async function getCPUClock(cancellable) {
+    const frequencyPaths = [
         '/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq',
-        '/sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq'
+        '/sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq',
     ];
-    for (const p of freqPaths) {
-        if (GLib.file_test(p, GLib.FileTest.EXISTS)) {
-            const text = await readFile(p);
-            if (text && text.trim() !== '') {
-                const khz = parseInt(text.trim(), 10);
-                if (Number.isFinite(khz) && khz > 0) {
-                    return khz / 1000000;
-                }
-            }
+
+    for (const path of frequencyPaths) {
+        if (!GLib.file_test(path, GLib.FileTest.EXISTS))
+            continue;
+
+        const text = await readFile(path, cancellable);
+        if (!text || text.trim() === '')
+            continue;
+
+        const khz = parseInt(text.trim(), 10);
+        if (Number.isFinite(khz) && khz > 0)
+            return khz / 1000000;
+    }
+
+    const lines = await readFileLines('/proc/cpuinfo', cancellable);
+    let totalMhz = 0;
+    let count = 0;
+
+    for (const line of lines) {
+        const fields = line.trim().split(/\s+/);
+        if (fields[0] !== 'cpu' || fields[1] !== 'MHz' || fields.length < 4)
+            continue;
+
+        const value = parseFloat(fields[3]);
+        if (Number.isFinite(value)) {
+            totalMhz += value;
+            count++;
         }
     }
 
-    // 2. Fall back to /proc/cpuinfo
-    try {
-        const lines = await readFileLines('/proc/cpuinfo');
-        let mhz = 0;
-        let count = 0;
+    if (count === 0)
+        return null;
 
-        for (const line of lines) {
-            const f = line.trim().split(/\s+/);
-            if (f[0] === 'cpu' && f[1] === 'MHz' && f.length >= 4) {
-                const val = parseFloat(f[3]);
-                if (Number.isFinite(val)) {
-                    mhz += val;
-                    count++;
-                }
-            }
-        }
-
-        if (count > 0) {
-            const ghz = (mhz / count) / 1000;
-            if (Number.isFinite(ghz)) {
-                return ghz;
-            }
-        }
-    } catch (e) {}
-
-    return null;
+    return (totalMhz / count) / 1000;
 }
 
-export async function updateCPU(state, { force = false } = {}) {
-    let cpu_usage = null;
-    let ghz_value = null;
-    let cpu_temp = null;
+/**
+ * Read the CPU metrics.
+ *
+ * @param {object} state - previous sample counters, used for the usage delta
+ * @param {object} [options] - what to read and how
+ * @param {boolean} [options.usage] - read the usage percentage
+ * @param {boolean} [options.clock] - read the clock speed
+ * @param {boolean} [options.temp] - read the temperature
+ * @param {boolean} [options.force] - read everything, ignore the flags
+ * @param {Gio.Cancellable|null} [options.cancellable] - cancels the reads
+ * @returns {Promise<{usage: number|null, clock: number|null, temp: number|null}>}
+ */
+export async function updateCPU(state, {
+    usage = true,
+    clock = true,
+    temp = true,
+    force = false,
+    cancellable = null,
+} = {}) {
+    let cpuUsage = null;
+    let cpuClock = null;
+    let cpuTemp = null;
 
-    if (force || (state.cpuUsage ?? true)) {
-        try {
-            const lines = await readFileLines('/proc/stat');
+    if (force || usage) {
+        const lines = await readFileLines('/proc/stat', cancellable);
 
-            for (const line of lines) {
-                const fields = line.trim().split(/\s+/);
+        for (const line of lines) {
+            const fields = line.trim().split(/\s+/);
+            if (fields[0] !== 'cpu')
+                continue;
 
-                if (fields[0] === 'cpu') {
-                    const nums = fields.slice(1).map(Number);
+            const numbers = fields.slice(1).map(Number);
+            const total = numbers.reduce((sum, value) => sum + value, 0);
+            const idle = numbers[3] + (numbers[4] || 0);
+            const used = total - idle;
 
-                    const total = nums.reduce((a, b) => a + b, 0);
-                    const idle = nums[3] + (nums[4] || 0);
-                    const used = total - idle;
+            const totalDelta = total - state.prev_total;
+            const usedDelta = used - state.prev_used;
 
-                    const total_diff = total - state.prev_total;
-                    const used_diff = used - state.prev_used;
-
-                    if (total_diff > 0) {
-                        const usage = (used_diff / total_diff) * 100;
-                        if (Number.isFinite(usage)) {
-                            cpu_usage = Math.max(0, Math.min(100, usage));
-                        }
-                    }
-
-                    state.prev_total = total;
-                    state.prev_used = used;
-
-                    break;
-                }
+            if (totalDelta > 0) {
+                const percentage = (usedDelta / totalDelta) * 100;
+                if (Number.isFinite(percentage))
+                    cpuUsage = Math.max(0, Math.min(100, percentage));
             }
-        } catch (e) {}
-    }
 
-    if (force || (state.cpuClock ?? true)) {
-        ghz_value = await getCPUClock();
-    }
-
-    if (force || (state.cpuTemp ?? true)) {
-        const thermalPath = await getThermalPath();
-        if (thermalPath) {
-            try {
-                const text = await readFile(thermalPath);
-                if (text && text.trim() !== '') {
-                    const raw = parseInt(text.trim(), 10);
-                    if (Number.isFinite(raw)) {
-                        cpu_temp = raw / 1000;
-                    }
-                }
-            } catch (e) {}
+            state.prev_total = total;
+            state.prev_used = used;
+            break;
         }
     }
 
-    return {
-        usage: cpu_usage,
-        clock: ghz_value,
-        temp: cpu_temp
-    };
+    if (force || clock)
+        cpuClock = await getCPUClock(cancellable);
+
+    if (force || temp) {
+        const path = await getThermalPath(cancellable);
+
+        if (path) {
+            const text = await readFile(path, cancellable);
+
+            if (text && text.trim() !== '') {
+                const raw = parseInt(text.trim(), 10);
+                if (Number.isFinite(raw))
+                    cpuTemp = raw / 1000;
+            }
+        }
+    }
+
+    return { usage: cpuUsage, clock: cpuClock, temp: cpuTemp };
 }

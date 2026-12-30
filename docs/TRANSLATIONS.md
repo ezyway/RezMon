@@ -60,14 +60,24 @@ If you add new features or modify existing user-facing strings in the codebase:
    ```bash
    make pot
    ```
-   This runs an extraction script that scans all `.js` files for `_("...")` occurrences and regenerates `po/rezmon.pot`.
+   This runs `scripts/make-pot.py`, which scans all `.js` files for `_("...")`
+   occurrences and regenerates `po/rezmon.pot` with a reference to the file and
+   line each string came from.
 
 2. Merge the updated template with existing translations (e.g. using `msgmerge` if available):
    ```bash
    msgmerge -U po/es.po po/rezmon.pot
    ```
 
-3. Recompile the updated translation catalogs:
+3. Check that the catalogue still matches the template:
+   ```bash
+   python3 scripts/check-translations.py
+   ```
+   This reports strings that the catalogue has but the template no longer
+   has, which usually means a string was renamed and the translation was
+   left behind.
+
+4. Recompile the updated translation catalogs:
    ```bash
    make mo
    ```

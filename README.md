@@ -14,12 +14,14 @@ A minimalist, high-performance system resource monitor for the GNOME Shell top p
 - **RAM & SWAP**: Memory usage, free memory, and dedicated swap tracking with color-coded alerts. Used % and free % can be enabled independently.
 - **Disk I/O & Storage**: Real-time read/write throughput rates and root (`/`) storage utilization.
 - **Network Bandwidth**: Live download (↓) and upload (↑) bandwidth, automatic default route or specific interface selection (Wi-Fi, Ethernet, VPN), and fractional precision.
-- **Live System Overview Dashboard**: Real-time popup overview with visual progress bars (`████░░░░ 50%`) for all hardware, top 3 CPU and Memory processes, and quick-launch system monitors (*GNOME System Monitor, Resources, btop, htop*).
+- **Live System Overview Dashboard**: Real-time popup overview with themed progress bars for all hardware, top 3 CPU and Memory processes, and quick-launch system monitors (*GNOME System Monitor, Resources, btop, htop*).
 - **Customizable Layout & Styling**:
-  - Display modes: **Text Headers** (`CPU`, `RAM`), **Symbolic Icons** (`⚙`, `🖴`), or **Compact Mode** (brackets only).
+  - Display modes: **Text Only** (`CPU`, `RAM`), **Icons Only**, **Icons & Text**, or **Value Only** (brackets only).
   - Dynamic drag/move metric ordering.
-  - Panel box positioning (Left, Center, Right) and centered Ubuntu date/clock repositioning (notifications stay centered).
+  - Panel box positioning (Left, Center, Right) and optional centered Ubuntu date/clock repositioning (notifications stay centered).
+  - **Panel Fit** controls (compact units + adjustable text size) for showing every metric within GNOME's half-panel width limit.
   - Custom brackets, delimiters, spacing, update intervals (1–5s), and yellow/red warning thresholds.
+  - **Metric icons**: each metric is marked with a symbolic icon from the current theme, and every icon can be changed.
 
 ## Compatibility
 
@@ -48,8 +50,15 @@ For in-depth guides, telemetry architecture, and customization details, see the 
 | :--- | :--- |
 | 📖 [**Hardware & GPU Guide**](docs/HARDWARE_GPU.md) | Multi-GPU handling, NVIDIA D3cold sleep, AMD/Intel sysfs, thermal sensors, and network routing. |
 | 🎨 [**Configuration & Styling**](docs/CONFIGURATION.md) | Display styles (Text, Icons, Compact), metric ordering, panel & clock repositioning, and alert colors. |
-| 🛠️ [**Development & Packaging**](docs/DEVELOPMENT.md) | Makefile targets, bash build steps without make, EGO packaging rules, and code verification. |
+| 🛠️ [**Development & Packaging**](docs/DEVELOPMENT.md) | Makefile targets, the test suite, bash build steps without make, EGO packaging rules, and code verification. |
 | 🌐 [**Translations (i18n)**](docs/TRANSLATIONS.md) | Contributing new language translations via Gettext PO files and compiling locales. |
+
+## Development
+
+```bash
+make check     # lint the sources and run the test suite
+make install   # build and install into the local GNOME Shell
+```
 
 ## Credits & License
 

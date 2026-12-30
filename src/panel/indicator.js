@@ -1,0 +1,383 @@
+/*
+ * The panel indicator: the row of metrics in the top bar and the dropdown
+ * menu with the system overview card.
+ */
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import St from 'gi://St';
+
+import { Button } from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import {
+    PopupBaseMenuItem,
+    PopupMenuItem,
+    PopupSeparatorMenuItem,
+} from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import { updateCPU } from '../metrics/cpu.js';
+import { updateGPU } from '../metrics/gpu.js';
+import { updateRAM } from '../metrics/ram.js';
+import { updateSWAP } from '../metrics/swap.js';
+import { updateDisk } from '../metrics/disk.js';
+import { updateNET } from '../metrics/net.js';
+import { getTopProcesses } from '../metrics/top.js';
+import { getCpuInfo } from '../metrics/cpuinfo.js';
+
+import { Dashboard } from './dashboard.js';
+import { getAvailableMonitors } from './launchers.js';
+import { METRICS, formatMetric, readOptions } from './formatters.js';
+
+const DASHBOARD_WIDTH = 360;
+
+const SPACING_PIXELS = {
+    small: 4,
+    normal: 8,
+    wide: 16,
+};
+
+export class RezMonIndicator extends Button {
+    constructor(extension, settings) {
+        super(0, 'RezMon', false);
+
+        this._extension = extension;
+        this._settings = settings;
+
+        // Cancelled when the indicator is destroyed, so that pending reads and
+        // subprocesses stop instead of touching widgets that are gone.
+        this._cancellable = new Gio.Cancellable();
+
+        // Previous sample counters, owned by the indicator and handed to the
+        // metric providers so they can compute rates.
+        this._state = {};
+
+        // Latest sample per metric and the top process snapshot.
+        this._metrics = {};
+        this._topProcesses = null;
+        this._cpuInfo = null;
+
+        this._options = null;
+        this._icons = {};
+        this._metricOrder = [...METRICS];
+
+        this._timeoutId = 0;
+        this._settingsChangedId = 0;
+        this._requestId = 0;
+        this._menuTicks = 0;
+        this._interval = 1;
+
+        this._buildPanel();
+        this._buildMenu();
+
+        this._settingsChangedId = this._settings.connect('changed', () => {
+            this._reloadSettings();
+        });
+
+        this._reloadSettings();
+
+        getCpuInfo(this._cancellable).then(info => {
+            if (!this._cancellable.is_cancelled())
+                this._cpuInfo = info;
+        });
+
+        this._refreshTopProcesses();
+        this._updateMetrics();
+    }
+
+    _buildPanel() {
+        this._box = new St.BoxLayout({
+            x_expand: false,
+            style: 'margin-right: 12px;',
+        });
+        this.add_child(this._box);
+
+        this._chips = {};
+
+        for (const metric of METRICS) {
+            const icon = new St.Icon({
+                icon_size: 15,
+                style: 'margin-right: 3px;',
+            });
+
+            const label = new St.Label({
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            label.clutter_text.set_use_markup(true);
+
+            const chip = new St.BoxLayout({ x_expand: false });
+            chip.add_child(icon);
+            chip.add_child(label);
+            this._box.add_child(chip);
+
+            this._chips[metric] = { icon, label, chip };
+        }
+    }
+
+    _buildMenu() {
+        this.menu.removeAll();
+
+        this._dashboard = new Dashboard();
+        this._dashboardItem = new PopupBaseMenuItem({
+            reactive: false,
+            can_focus: false,
+            style_class: 'rezmon-menu-dashboard',
+        });
+        this._dashboardItem.set_style(
+            `width: ${DASHBOARD_WIDTH}px; min-width: ${DASHBOARD_WIDTH}px; max-width: ${DASHBOARD_WIDTH}px;`);
+        this._dashboardItem.add_child(this._dashboard.widget);
+        this.menu.addMenuItem(this._dashboardItem);
+
+        this.menu.addMenuItem(new PopupSeparatorMenuItem());
+
+        for (const monitor of getAvailableMonitors()) {
+            const item = new PopupMenuItem(monitor.name);
+            item.connect('activate', () => monitor.launch());
+            this.menu.addMenuItem(item);
+        }
+
+        const settingsItem = new PopupMenuItem(_('Open Settings'));
+        settingsItem.connect('activate', () => {
+            this._extension.openPreferences();
+        });
+        this.menu.addMenuItem(settingsItem);
+
+        this.menu.connectObject('open-state-changed', (menu, isOpen) => {
+            this._menuTicks = 0;
+
+            if (isOpen) {
+                this._updateMetrics();
+                this._refreshTopProcesses();
+                this._restartLoop(1);
+            } else {
+                this._restartLoop(this._interval);
+            }
+        }, this);
+    }
+
+    _reloadSettings() {
+        this._options = readOptions(this._settings);
+        this._interval = this._settings.get_int('update-interval') || 1;
+
+        for (const metric of METRICS)
+            this._icons[metric] = this._settings.get_string(`symbol-${metric}`) || '';
+
+        const savedOrder = this._settings.get_strv('metric-order');
+        const order = savedOrder.length > 0 ? [...savedOrder] : [...METRICS];
+
+        for (const metric of METRICS) {
+            if (!order.includes(metric))
+                order.push(metric);
+        }
+
+        this._metricOrder = order.filter(metric => METRICS.includes(metric));
+
+        this._applyPanelStyle();
+        this._applyOrder();
+        this._updatePanel();
+
+        if (this.menu.isOpen)
+            this._restartLoop(1);
+        else
+            this._restartLoop(this._interval);
+    }
+
+    _applyPanelStyle() {
+        const size = this._settings.get_int('panel-font-size')
+            || (this._options.compact ? 8 : 0);
+
+        let style = 'margin-right: 12px;';
+        if (size > 0)
+            style += ` font-size: ${size}pt;`;
+
+        this._box.set_style(style);
+
+        const padding = this._options.compact
+            ? 2
+            : (SPACING_PIXELS[this._options.spacing] ?? SPACING_PIXELS.normal);
+
+        for (const metric of METRICS)
+            this._chips[metric].chip.set_style(`padding-right: ${padding}px;`);
+    }
+
+    _applyOrder() {
+        this._metricOrder.forEach((metric, index) => {
+            const chip = this._chips[metric];
+            if (chip)
+                this._box.set_child_at_index(chip.chip, index);
+        });
+    }
+
+    _restartLoop(interval) {
+        if (this._timeoutId) {
+            GLib.Source.remove(this._timeoutId);
+            this._timeoutId = null;
+        }
+
+        const seconds = Math.max(1, interval || 1);
+
+        this._timeoutId = GLib.timeout_add_seconds(
+            GLib.PRIORITY_DEFAULT_IDLE,
+            seconds,
+            () => {
+                if (this.menu.isOpen) {
+                    this._menuTicks++;
+                    if (this._menuTicks % 3 === 0)
+                        this._refreshTopProcesses();
+                }
+
+                this._updateMetrics();
+                return GLib.SOURCE_CONTINUE;
+            });
+    }
+
+    async _updateMetrics() {
+        const requestId = ++this._requestId;
+        const force = this.menu.isOpen;
+        const visible = this._options.visible;
+        const cancellable = this._cancellable;
+
+        try {
+            const [cpu, gpu, ram, swap, disk, net] = await Promise.all([
+                force || visible.cpu
+                    ? updateCPU(this._state, {
+                        usage: this._options.cpu.usage,
+                        clock: this._options.cpu.clock,
+                        temp: this._options.cpu.temp,
+                        force,
+                        cancellable,
+                    })
+                    : null,
+                force || visible.gpu
+                    ? updateGPU(this._state, {
+                        device: this._options.gpuDevice,
+                        cancellable,
+                    })
+                    : null,
+                force || visible.ram
+                    ? updateRAM(this._state, { cancellable })
+                    : null,
+                force || visible.swap
+                    ? updateSWAP(this._state, {
+                        enabled: visible.swap,
+                        force,
+                        cancellable,
+                    })
+                    : null,
+                force || visible.disk
+                    ? updateDisk(this._state, {
+                        enabled: visible.disk,
+                        read: this._options.disk.read,
+                        write: this._options.disk.write,
+                        spaceUsed: this._options.disk.spaceUsed,
+                        spaceFree: this._options.disk.spaceFree,
+                        spacePercent: this._options.disk.spacePercent,
+                        force,
+                        cancellable,
+                    })
+                    : null,
+                force || visible.net
+                    ? updateNET(this._state, {
+                        interface: this._options.netInterface,
+                        cancellable,
+                    })
+                    : null,
+            ]);
+
+            // A newer update may have started while this one was reading, and
+            // the indicator may have been destroyed in the meantime.
+            if (requestId !== this._requestId || cancellable.is_cancelled())
+                return;
+
+            if (cpu)
+                this._metrics.cpu = cpu;
+            if (gpu)
+                this._metrics.gpu = gpu;
+            if (ram)
+                this._metrics.ram = ram;
+            if (swap)
+                this._metrics.swap = swap;
+            if (disk)
+                this._metrics.disk = disk;
+            if (net)
+                this._metrics.net = net;
+
+            this._updatePanel();
+
+            if (this.menu.isOpen)
+                this._updateDashboard();
+        } catch (error) {
+            logError(error);
+        }
+    }
+
+    _updatePanel() {
+        const showIcons = this._options.labelStyle === 'symbol'
+            || this._options.labelStyle === 'both';
+
+        const summary = [];
+
+        for (const metric of this._metricOrder) {
+            const chip = this._chips[metric];
+            const enabled = this._options.visible[metric];
+
+            chip.chip.set_visible(enabled);
+
+            if (!enabled)
+                continue;
+
+            const text = formatMetric(metric, this._metrics[metric], this._options);
+            chip.label.clutter_text.set_markup(text);
+
+            chip.icon.set_visible(showIcons);
+            chip.icon.icon_name = this._icons[metric];
+
+            if (text)
+                summary.push(`${text.replace(/<[^>]*>/g, '')}`);
+        }
+
+        this.accessible_name = summary.length > 0 ? summary.join(', ') : 'Resource Monitor';
+    }
+
+    _updateDashboard() {
+        this._dashboard.update(
+            this._metrics,
+            this._topProcesses,
+            this._options,
+            this._icons,
+            this._cpuInfo);
+    }
+
+    _refreshTopProcesses() {
+        getTopProcesses(this._cancellable).then(top => {
+            if (this._cancellable.is_cancelled())
+                return;
+
+            this._topProcesses = top;
+
+            if (this.menu.isOpen)
+                this._updateDashboard();
+        });
+    }
+
+    destroy() {
+        if (this._timeoutId) {
+            GLib.Source.remove(this._timeoutId);
+            this._timeoutId = null;
+        }
+
+        this._cancellable.cancel();
+
+        if (this._settingsChangedId) {
+            this._settings.disconnect(this._settingsChangedId);
+            this._settingsChangedId = null;
+        }
+
+        this.menu.disconnectObject(this);
+        this._dashboard.destroy();
+
+        super.destroy();
+    }
+}
+
+GObject.registerClass({ GTypeName: 'RezMonIndicator' }, RezMonIndicator);

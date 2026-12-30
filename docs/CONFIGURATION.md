@@ -6,13 +6,20 @@ RezMon features an intuitive, modern configuration interface built with GTK4 and
 
 ## 1. Status Bar Display Modes
 
-In the **Appearance** settings page, you can choose between three distinct display styles:
+In the **Appearance** settings page, you can choose between four distinct display styles:
 
 | Mode | Appearance Example | Description |
 | :--- | :--- | :--- |
-| **Text Headers** *(Default)* | `CPU(45% | 3.20GHz) RAM(4.2G)` | Standard metric identification labels. |
-| **Symbolic Icons** | `⚙(45% | 3.20GHz) 🖴(4.2G)` | Compact visual symbols: `⚙` CPU, `🖥` GPU, `🖴` RAM, `⇄` SWAP, `💾` Disk, `🌐` Net. |
-| **Compact Mode** | `(45% | 3.20GHz) (4.2G)` | Hides all labels and symbols, showing only the telemetry values inside brackets. |
+| **Text Only** *(Default)* | `CPU(45% | 3.20GHz) RAM(4.2G)` | Standard metric identification labels. |
+| **Icons Only** | `(45% | 3.20GHz) (4.2G)` | The metric icons are drawn as real icons next to the values, without the text labels. |
+| **Icons & Text** | `CPU(45% | 3.20GHz) RAM(4.2G)` | Both the icon and the text label are shown. |
+| **Value Only (No Labels)** | `(45% | 3.20GHz) (4.2G)` | Hides all labels and icons, showing only the telemetry values inside brackets. |
+
+The icons are **symbolic icons from the current icon theme**, not characters, so
+they follow the light and dark theme and scale with the panel text size. The
+icon of every metric can be changed under **Metric Icons**; the choices are
+listed with a preview of the icon next to them, and any other icon name from
+the theme can be typed in the custom field.
 
 ---
 
@@ -44,9 +51,11 @@ Under the **Misc** page, RezMon provides deep layout options for integrating int
 
 ### Ubuntu Centered Clock Repositioning
 Ubuntu and GNOME place the date and clock menu in the center panel box by default. If you prefer your system telemetry in the center, or want an uncluttered panel:
+
+- **Reposition the System Clock**: **Off by default.** RezMon does not touch the clock unless this is switched on, because the clock belongs to GNOME rather than to the extension.
 - **Clock Position**: Move the date/clock menu to **Left**, **Right**, or keep it **Center (Default)**.
-- **Notification Banner Alignment**: Automatically aligns incoming desktop notifications with the date/clock menu (`Start`, `Center`, or `End`).
-- **Safe Restoration**: When RezMon is disabled or updated, the date/clock menu is automatically returned to its original parent container and index.
+- **Notifications Stay Centered**: Only the date/clock menu is repositioned. Incoming notification banners remain centered and are not dragged to the left or right with the clock.
+- **Safe Restoration**: When RezMon is disabled, or the setting is switched off again, the date/clock menu is automatically returned to its original parent container and index.
 
 ---
 
@@ -58,6 +67,14 @@ Configure formatting details under the **Appearance** page:
 - **Delimiter**: Select between vertical bar `|`, hyphen `-`, tilde `~`, slash `/`, backslash `\`, colon `:`, semicolon `;`, plus `+`, equals `=`, or a space.
 - **Spacing**: Choose between `Small` (2 spaces), `Normal` (4 spaces), or `Wide` (8 spaces) padding between metric sections.
 - **Temperature Unit**: Choose **Celsius (℃)** or **Fahrenheit (℉)**. Temperature values and alert thresholds automatically convert.
+
+### Fitting Every Metric on the Panel
+
+GNOME Shell limits each panel side (left and right) to roughly half the screen width. If you enable every metric, a long text-mode monitor string can be clipped at the end. Use the **Panel Fit** group on the Appearance page:
+
+- **Compact Panel (Fit All Metrics)**: Abbreviates units (`GHz` → `G`, `GB` → `G`, `MB/s` → `M`), removes spaces around delimiters, tightens the gap between metrics, and defaults the panel text to **8 pt**.
+- **Panel Text Size**: Override the automatic size. `0` means *auto* — the theme size normally, or 8 pt when Compact Panel is enabled.
+- **More room**: Choosing **Icons Only** or **Value Only** frees additional width. If the clock is moved out of the center, placing RezMon in the **Center** panel box gives it the full half-screen width instead of sharing the right box with the system menu.
 
 ---
 
@@ -84,7 +101,7 @@ Configure the status bar polling cadence between **1** and **5** seconds. *(Note
 
 Clicking the indicator opens the live **System Status Overview** popup:
 
-- **Visual Progress Bars**: `████████░░░░░░ 54%` for CPU, RAM, SWAP, GPU, and Root storage.
+- **Visual Progress Bars**: A progress bar for CPU, RAM, SWAP, GPU, and root storage, drawn with the GNOME Shell bar component so that it follows the theme.
 - **Top Resource Consumers**: Top 3 processes sorted by CPU and Memory usage.
 - **System Monitor Launchers**: Automatically detects installed monitors and creates one-click launchers:
   - **GUI Monitors**: *GNOME System Monitor*, *Resources*, *Mission Center*.

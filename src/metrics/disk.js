@@ -1,107 +1,128 @@
-'use strict';
-
-import Gio from 'gi://Gio';
+/*
+ * Disk metrics: throughput across the physical block devices and the space
+ * used on the root filesystem.
+ */
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+
+import { listDirectory } from '../utils/dirs.js';
 import { readFileLines } from '../utils/file.js';
 
-let physicalDisks = null;
+const SECTOR_SIZE = 512;
 
+let cachedDisks;
+
+/**
+ * The physical block devices of this system.
+ *
+ * Loop, ram and zram devices are skipped: they report throughput that the
+ * user does not think of as disk activity.
+ *
+ * @returns {Set<string>} the device names
+ */
 function getPhysicalDisks() {
-    if (physicalDisks) return physicalDisks;
+    if (cachedDisks)
+        return cachedDisks;
 
-    const blockDir = Gio.File.new_for_path('/sys/block');
     const disks = new Set();
-    if (blockDir.query_exists(null)) {
-        let enumerator = null;
-        try {
-            enumerator = blockDir.enumerate_children(
-                'standard::name',
-                Gio.FileQueryInfoFlags.NONE,
-                null
-            );
-            let info;
-            while ((info = enumerator.next_file(null)) !== null) {
-                const name = info.get_name();
-                if (!name.startsWith('loop') && !name.startsWith('ram') && !name.startsWith('zram')) {
-                    disks.add(name);
-                }
-            }
-        } catch (e) {
-        } finally {
-            if (enumerator) {
-                try { enumerator.close(null); } catch (_) {}
-            }
-        }
+
+    for (const name of listDirectory('/sys/block')) {
+        if (name.startsWith('loop') || name.startsWith('ram') || name.startsWith('zram'))
+            continue;
+
+        disks.add(name);
     }
-    physicalDisks = disks;
-    return physicalDisks;
+
+    cachedDisks = disks;
+    return cachedDisks;
 }
 
-export async function updateDisk(state, { force = false } = {}) {
-    if (!force && state.showDisk === false) return null;
+/**
+ * Read the disk metrics.
+ *
+ * @param {object} state - previous sample counters, used for the rate delta
+ * @param {object} [options] - what to read
+ * @param {boolean} [options.enabled] - whether the disk metric is shown
+ * @param {boolean} [options.read] - read the read throughput
+ * @param {boolean} [options.write] - read the write throughput
+ * @param {boolean} [options.spaceUsed] - read the space used on the root
+ * @param {boolean} [options.spaceFree] - read the space free on the root
+ * @param {boolean} [options.spacePercent] - read the space used percentage
+ * @param {boolean} [options.force] - read everything, ignore the flags
+ * @param {Gio.Cancellable|null} [options.cancellable] - cancels the reads
+ * @returns {Promise<object>} the disk sample
+ */
+export async function updateDisk(state, {
+    enabled = true,
+    read = true,
+    write = true,
+    spaceUsed = false,
+    spaceFree = false,
+    spacePercent = false,
+    force = false,
+    cancellable = null,
+} = {}) {
+    if (!force && !enabled)
+        return null;
 
     let readRate = 0;
     let writeRate = 0;
-    const now = GLib.get_monotonic_time() / 1000;
-
-    // 1. Throughput from /proc/diskstats
-    if (force || state.diskRead || state.diskWrite) {
-        try {
-            const disks = getPhysicalDisks();
-            const lines = await readFileLines('/proc/diskstats');
-            let totalReadSectors = 0;
-            let totalWriteSectors = 0;
-
-            for (const line of lines) {
-                const parts = line.trim().split(/\s+/);
-                if (parts.length >= 14) {
-                    const devName = parts[2];
-                    if (disks.has(devName)) {
-                        totalReadSectors += parseInt(parts[5], 10) || 0;
-                        totalWriteSectors += parseInt(parts[9], 10) || 0;
-                    }
-                }
-            }
-
-            const totalReadBytes = totalReadSectors * 512;
-            const totalWriteBytes = totalWriteSectors * 512;
-
-            if (state.prev_disk_time && state.prev_disk_read !== undefined && state.prev_disk_write !== undefined) {
-                const dt = (now - state.prev_disk_time) / 1000;
-                if (dt > 0) {
-                    const dRead = Math.max(0, totalReadBytes - state.prev_disk_read);
-                    const dWrite = Math.max(0, totalWriteBytes - state.prev_disk_write);
-                    readRate = dRead / dt;
-                    writeRate = dWrite / dt;
-                }
-            }
-
-            state.prev_disk_time = now;
-            state.prev_disk_read = totalReadBytes;
-            state.prev_disk_write = totalWriteBytes;
-        } catch (e) {}
-    }
-
-    // 2. Storage space from root filesystem
     let spaceUsedG = null;
     let spaceFreeG = null;
-    let spacePercent = null;
+    let spaceUsedPercent = null;
 
-    if (force || state.diskSpaceUsed || state.diskSpaceFree || state.diskSpacePercent) {
+    if (force || read || write) {
+        const disks = getPhysicalDisks();
+        const lines = await readFileLines('/proc/diskstats', cancellable);
+
+        let readBytes = 0;
+        let writeBytes = 0;
+
+        for (const line of lines) {
+            const parts = line.trim().split(/\s+/);
+            if (parts.length < 14 || !disks.has(parts[2]))
+                continue;
+
+            readBytes += (parseInt(parts[5], 10) || 0) * SECTOR_SIZE;
+            writeBytes += (parseInt(parts[9], 10) || 0) * SECTOR_SIZE;
+        }
+
+        const now = GLib.get_monotonic_time() / 1000;
+
+        if (state.prev_disk_time !== undefined) {
+            const seconds = (now - state.prev_disk_time) / 1000;
+            if (seconds > 0) {
+                readRate = Math.max(0, readBytes - state.prev_disk_read) / seconds;
+                writeRate = Math.max(0, writeBytes - state.prev_disk_write) / seconds;
+            }
+        }
+
+        state.prev_disk_time = now;
+        state.prev_disk_read = readBytes;
+        state.prev_disk_write = writeBytes;
+    }
+
+    if (force || spaceUsed || spaceFree || spacePercent) {
+        // query_filesystem_info() can fail on filesystems that do not report
+        // their size, so the lookup is guarded rather than assumed to work.
         try {
-            const rootFile = Gio.File.new_for_path('/');
-            const info = rootFile.query_filesystem_info('filesystem::free,filesystem::size', null);
+            const root = Gio.File.new_for_path('/');
+            const info = root.query_filesystem_info('filesystem::free,filesystem::size', null);
+
             if (info) {
                 const freeBytes = info.get_attribute_uint64('filesystem::free');
                 const sizeBytes = info.get_attribute_uint64('filesystem::size');
+
                 if (sizeBytes > 0) {
                     const usedBytes = Math.max(0, sizeBytes - freeBytes);
                     spaceUsedG = usedBytes / (1024 * 1024 * 1024);
                     spaceFreeG = freeBytes / (1024 * 1024 * 1024);
-                    spacePercent = (usedBytes / sizeBytes) * 100;
+                    spaceUsedPercent = (usedBytes / sizeBytes) * 100;
                 }
             }
-        } catch (e) {}
+        } catch (error) {
+            logError(error);
+        }
     }
 
     return {
@@ -109,6 +130,6 @@ export async function updateDisk(state, { force = false } = {}) {
         write: writeRate,
         spaceUsed: spaceUsedG,
         spaceFree: spaceFreeG,
-        spacePercent: spacePercent,
+        spacePercent: spaceUsedPercent,
     };
 }

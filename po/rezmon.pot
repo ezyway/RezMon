@@ -1,287 +1,473 @@
-# RezMon GNOME Shell Extension.
+# RezMon translation template.
 # Copyright (C) 2026 AZZlOl
-# This file is distributed under the same license as the RezMon package.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: rezmon\n"
 "Report-Msgid-Bugs-To: https://github.com/ezyway/RezMon\n"
-"POT-Creation-Date: 2026-11-08 18:30+0530\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: src/prefs/rows.js:122
+msgid "(Custom Icon Name)"
+msgstr ""
+
+#: src/prefs.js:135
 msgid "(Offline)"
 msgstr ""
 
+#: src/prefs.js:212
+msgid "Abbreviate units, tighten spacing, and use 8 pt text by default so every metric fits within the panel width limit."
+msgstr ""
+
+#: src/prefs.js:318
 msgid "Alert Thresholds"
 msgstr ""
 
+#: src/prefs.js:151
 msgid "Appearance"
 msgstr ""
 
+#: src/prefs.js:156
 msgid "Appearance Settings"
 msgstr ""
 
-msgid "Auto (Dedicated when Active)"
-msgstr ""
-
+#: src/prefs.js:125
 msgid "Auto (Default Route)"
 msgstr ""
 
+#: src/prefs.js:160
 msgid "Brackets"
 msgstr ""
 
+#: src/prefs.js:28
+#: src/prefs.js:94
 msgid "CPU"
 msgstr ""
 
-msgid "CPU Settings"
+#: src/prefs/symbols.js:40
+msgid "Camera"
 msgstr ""
 
+#: src/prefs.js:185
 msgid "Celsius (°C)"
 msgstr ""
 
+#: src/prefs.js:289
+#: src/prefs.js:313
 msgid "Center"
 msgstr ""
 
-msgid "Center (Default)"
-msgstr ""
-
+#: src/prefs.js:30
+#: src/prefs.js:36
 msgid "Clock"
 msgstr ""
 
+#: src/prefs.js:312
 msgid "Clock Position"
 msgstr ""
 
-msgid "Customize positions on the top status bar"
+#: src/prefs.js:209
+msgid "Compact Panel (Fit All Metrics)"
 msgstr ""
 
-msgid "Dedicated GPU"
+#: src/prefs/symbols.js:32
+#: src/prefs/symbols.js:45
+msgid "Computer"
 msgstr ""
 
+#: src/prefs.js:283
+msgid "Customize where RezMon sits in the top panel"
+msgstr ""
+
+#: src/prefs/rows.js:115
+msgid "Custom…"
+msgstr ""
+
+#: src/prefs.js:170
 msgid "Delimiter"
 msgstr ""
 
+#: src/prefs.js:57
+#: src/prefs.js:98
 msgid "Disk"
 msgstr ""
 
-msgid "Disk Settings"
-msgstr ""
-
+#: src/prefs.js:145
 msgid "Download"
 msgstr ""
 
+#: src/prefs/symbols.js:34
+msgid "Drive"
+msgstr ""
+
+#: src/prefs/symbols.js:54
+msgid "Edit Paste"
+msgstr ""
+
+#: src/prefs.js:185
 msgid "Fahrenheit (°F)"
 msgstr ""
 
+#: src/prefs/symbols.js:47
+#: src/prefs/symbols.js:52
+msgid "Flash Memory"
+msgstr ""
+
+#: src/prefs/symbols.js:60
+msgid "Folder"
+msgstr ""
+
+#: src/prefs.js:45
+#: src/prefs.js:52
 msgid "Free"
 msgstr ""
 
+#: src/prefs.js:47
+#: src/prefs.js:54
+msgid "Free %"
+msgstr ""
+
+#: src/panel/launchers.js:78
 msgid "GNOME System Monitor"
 msgstr ""
 
+#: src/prefs.js:204
+msgid "GNOME limits each side of the panel to about half the screen width. Use compact values or a smaller text size to show every metric."
+msgstr ""
+
+#: src/prefs.js:34
+#: src/prefs.js:95
 msgid "GPU"
 msgstr ""
 
-msgid "GPU Device"
-msgstr ""
-
-msgid "GPU Settings"
-msgstr ""
-
+#: src/prefs.js:72
 msgid "General"
 msgstr ""
 
-msgid "Integrated GPU"
+#: src/prefs/symbols.js:58
+msgid "Hard Disk"
 msgstr ""
 
+#: src/prefs/symbols.js:41
+msgid "Headphones"
+msgstr ""
+
+#: src/prefs.js:230
+msgid "Icon for"
+msgstr ""
+
+#: src/prefs.js:195
+msgid "Icons & Text"
+msgstr ""
+
+#: src/prefs.js:193
+msgid "Icons Only"
+msgstr ""
+
+#: src/prefs.js:191
 msgid "Label Style"
 msgstr ""
 
+#: src/prefs.js:289
+#: src/prefs.js:313
 msgid "Left"
 msgstr ""
 
-msgid "Loading..."
-msgstr ""
-
+#: src/prefs.js:88
 msgid "Metric Display Order"
 msgstr ""
 
+#: src/prefs.js:221
+msgid "Metric Icons"
+msgstr ""
+
+#: src/prefs.js:266
 msgid "Misc"
 msgstr ""
 
+#: src/prefs.js:271
 msgid "Misc Settings"
 msgstr ""
 
+#: src/panel/launchers.js:95
 msgid "Mission Center"
 msgstr ""
 
+#: src/prefs.js:139
 msgid "Monitored Interface"
 msgstr ""
 
+#: src/prefs.js:99
+#: src/prefs.js:116
 msgid "Network"
 msgstr ""
 
+#: src/prefs.js:121
 msgid "Network Settings"
 msgstr ""
 
-msgid "None (Compact)"
+#: src/prefs.js:196
+msgid "None (Value Only)"
 msgstr ""
 
+#: src/prefs.js:178
 msgid "Normal"
 msgstr ""
 
+#: src/panel/indicator.js:139
 msgid "Open Settings"
 msgstr ""
 
-msgid "Panel & Clock Position"
+#: src/prefs.js:203
+msgid "Panel Fit"
 msgstr ""
 
-msgid "Panel Order Index / Priority"
+#: src/prefs.js:295
+msgid "Panel Order Index"
 msgstr ""
 
+#: src/prefs.js:282
+#: src/prefs.js:288
 msgid "Panel Position"
 msgstr ""
 
-msgid "Percent"
+#: src/prefs.js:215
+msgid "Panel Text Size (pt, 0 = auto)"
 msgstr ""
 
+#: src/prefs.js:222
+msgid "Pick the icon that marks each metric in the top panel"
+msgstr ""
+
+#: src/prefs/symbols.js:33
+msgid "Preferences"
+msgstr ""
+
+#: src/prefs.js:43
+#: src/prefs.js:96
 msgid "RAM"
 msgstr ""
 
-msgid "RAM Settings"
-msgstr ""
-
+#: src/prefs.js:58
 msgid "Read Rate"
 msgstr ""
 
-msgid "Reorder how metrics appear on the top bar"
+#: src/prefs/symbols.js:53
+#: src/prefs/symbols.js:59
+msgid "Removable Media"
 msgstr ""
 
+#: src/prefs.js:89
+msgid "Reorder how the metrics appear in the top panel"
+msgstr ""
+
+#: src/prefs.js:307
+msgid "Reposition the System Clock"
+msgstr ""
+
+#: src/prefs/rows.js:240
+#: src/prefs.js:247
 msgid "Reset"
 msgstr ""
 
+#: src/prefs.js:242
+msgid "Reset Icons to Defaults"
+msgstr ""
+
+#: src/prefs/rows.js:238
 msgid "Reset to Default Order"
 msgstr ""
 
+#: src/panel/launchers.js:85
 msgid "Resources Monitor"
 msgstr ""
 
+#: src/prefs.js:302
+msgid "RezMon does not move the clock unless this is turned on."
+msgstr ""
+
+#: src/prefs.js:313
 msgid "Right"
 msgstr ""
 
+#: src/prefs.js:289
 msgid "Right (Default)"
 msgstr ""
 
+#: src/prefs.js:50
+#: src/prefs.js:97
 msgid "SWAP"
 msgstr ""
 
-msgid "SWAP Settings"
-msgstr ""
-
+#: src/prefs.js:80
 msgid "Show CPU"
 msgstr ""
 
+#: src/prefs.js:84
 msgid "Show DISK"
 msgstr ""
 
+#: src/prefs.js:81
 msgid "Show GPU"
 msgstr ""
 
-msgid "Show Hover Tooltip"
-msgstr ""
-
+#: src/prefs.js:85
 msgid "Show NET"
 msgstr ""
 
+#: src/prefs.js:82
 msgid "Show RAM"
 msgstr ""
 
+#: src/prefs.js:83
 msgid "Show SWAP"
 msgstr ""
 
+#: src/prefs.js:178
 msgid "Small"
 msgstr ""
 
+#: src/prefs/symbols.js:46
+msgid "Solid State Drive"
+msgstr ""
+
+#: src/prefs.js:62
 msgid "Space %"
 msgstr ""
 
+#: src/prefs.js:61
 msgid "Space Free"
 msgstr ""
 
+#: src/prefs.js:60
 msgid "Space Used"
 msgstr ""
 
+#: src/prefs.js:177
 msgid "Spacing"
 msgstr ""
 
-msgid "Symbols (⚙, 🖥, ...)"
+#: src/prefs.js:301
+msgid "System Clock Position"
 msgstr ""
 
+#: src/panel/launchers.js:116
+#: src/prefs/symbols.js:31
+#: src/prefs/symbols.js:48
 msgid "System Monitor"
 msgstr ""
 
+#: src/prefs.js:31
+#: src/prefs.js:37
 msgid "Temperature"
 msgstr ""
 
-msgid "Temperature Critical Threshold (℃)"
+#: src/prefs.js:340
+msgid "Temperature Critical Threshold (°C)"
 msgstr ""
 
+#: src/prefs.js:184
 msgid "Temperature Unit"
 msgstr ""
 
-msgid "Temperature Warning Threshold (℃)"
+#: src/prefs.js:334
+msgid "Temperature Warning Threshold (°C)"
 msgstr ""
 
-msgid "Text (CPU, RAM, ...)"
+#: src/prefs.js:194
+msgid "Text Only (CPU, GPU, RAM, ...)"
 msgstr ""
 
+#: src/prefs.js:77
 msgid "Toggle Components"
 msgstr ""
 
+#: src/prefs/symbols.js:65
+msgid "Transmit Receive"
+msgstr ""
+
+#: src/prefs.js:275
 msgid "Update Interval (sec)"
 msgstr ""
 
+#: src/prefs.js:146
 msgid "Upload"
 msgstr ""
 
+#: src/prefs.js:29
+#: src/prefs.js:35
 msgid "Usage %"
 msgstr ""
 
+#: src/prefs.js:328
 msgid "Usage Critical Threshold (%)"
 msgstr ""
 
+#: src/prefs.js:322
 msgid "Usage Warning Threshold (%)"
 msgstr ""
 
+#: src/prefs.js:243
+msgid "Use the default icon for every metric"
+msgstr ""
+
+#: src/prefs.js:44
+#: src/prefs.js:51
 msgid "Used"
 msgstr ""
 
+#: src/prefs.js:46
+#: src/prefs.js:53
+msgid "Used %"
+msgstr ""
+
+#: src/prefs.js:39
 msgid "VRAM Free"
 msgstr ""
 
+#: src/prefs.js:40
 msgid "VRAM Percent"
 msgstr ""
 
+#: src/prefs.js:38
 msgid "VRAM Used"
 msgstr ""
 
+#: src/prefs/symbols.js:39
+msgid "Video Devices"
+msgstr ""
+
+#: src/prefs/symbols.js:38
+msgid "Video Display"
+msgstr ""
+
+#: src/prefs.js:178
 msgid "Wide"
 msgstr ""
 
+#: src/prefs/symbols.js:64
+msgid "Wired Network"
+msgstr ""
+
+#: src/prefs/symbols.js:66
+msgid "Workgroup"
+msgstr ""
+
+#: src/prefs.js:59
 msgid "Write Rate"
 msgstr ""
 
+#: src/panel/launchers.js:102
 msgid "btop (Terminal)"
 msgstr ""
 
+#: src/panel/launchers.js:109
 msgid "htop (Terminal)"
 msgstr ""
 
+#: src/prefs.js:171
 msgid "space"
 msgstr ""
 

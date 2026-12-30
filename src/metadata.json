@@ -1,7 +1,8 @@
 {
-  "description": "Shows info about: CPU(usage, clock, temp), GPU(usage, clock, temp, VRAM), RAM(free, used) and NET (download, upload) on GNOME SHELL System Tray (Top Bar).\n\n\nTested on GNOME Shell 51, should work till Shell v45",
+  "description": "Live CPU, GPU, RAM, SWAP, disk and network statistics in the GNOME top panel, with an interactive system overview dashboard.",
   "gettext-domain": "rezmon",
   "name": "Resource Monitor",
+  "settings-schema": "org.gnome.shell.extensions.rezmon",
   "shell-version": [
     "45",
     "46",
@@ -13,5 +14,5 @@
   ],
   "url": "https://github.com/ezyway/RezMon",
   "uuid": "rezmon@azz.lol",
-  "version": 22
+  "version": 23
 }
