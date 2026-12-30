@@ -15,6 +15,7 @@ A minimalist, high-performance system resource monitor for the GNOME Shell top p
 - **Disk I/O & Storage**: Real-time read/write throughput rates and root (`/`) storage utilization.
 - **Network Bandwidth**: Live download (↓) and upload (↑) bandwidth, automatic default route or specific interface selection (Wi-Fi, Ethernet, VPN), and fractional precision.
 - **Live System Overview Dashboard**: Real-time popup overview with themed progress bars for all hardware, top 3 CPU and Memory processes, and quick-launch system monitors (*GNOME System Monitor, Resources, btop, htop*).
+- **Turbo Boost Controls**: On Intel hardware that exposes it, the dropdown menu gets a switch that turns the turbo boost on and off, and a submenu that caps the maximum performance.
 - **Customizable Layout & Styling**:
   - Display modes: **Text Only** (`CPU`, `RAM`), **Icons Only**, **Icons & Text**, or **Value Only** (brackets only).
   - Dynamic drag/move metric ordering.

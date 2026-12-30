@@ -107,3 +107,43 @@ Clicking the indicator opens the live **System Status Overview** popup:
   - **GUI Monitors**: *GNOME System Monitor*, *Resources*, *Mission Center*.
   - **CLI Monitors**: *btop*, *htop*. Terminal monitors launch automatically in your installed terminal (*kitty*, *alacritty*, *ptyxis*, *wezterm*, *foot*, *gnome-terminal*, *xterm*).
 
+---
+
+## 7. Turbo Boost Controls
+
+On a machine with an Intel processor that exposes the turbo boost, the dropdown
+menu gets two controls of its own:
+
+- **Turbo Boost**: A switch that turns the turbo boost on and off.
+- **Maximum Performance**: A submenu that caps the performance the governor is
+  allowed to ask for (100 %, 75 %, 50 % or 25 %).
+
+Both controls are only added when the machine actually has the attributes for
+them, so the menu looks the same everywhere else.
+
+### Which attribute is used
+
+| Driver | Attribute | Meaning |
+| :--- | :--- | :--- |
+| `intel_pstate` in active mode | `/sys/devices/system/cpu/intel_pstate/no_turbo` | `1` turns the turbo off |
+| Generic `cpufreq` driver | `/sys/devices/system/cpu/cpufreq/boost` | `1` turns the turbo on |
+
+The current state is read straight from the kernel, so the switch shows what
+the machine is really doing, and not what was last asked for.
+
+### Why a password is asked for
+
+The attributes belong to `root`, so writing to them needs a privileged
+process. RezMon uses `pkexec` for it, which means the desktop asks for the
+password the first time. The credential is kept for a few minutes, so
+switching the turbo on and off in a row only asks once.
+
+The command that runs is fixed: `/usr/bin/pkexec /bin/sh -c 'echo <value> > <attribute>'`,
+where the attribute comes from the list above and the value is either `0` or
+`1`. No helper script is used, because an extension is installed in a
+directory that belongs to the user, and a privileged script in there could be
+changed by the user.
+
+If the authentication is cancelled, or the write fails, the switch goes back to
+the state the kernel reports and a notification says what happened.
+

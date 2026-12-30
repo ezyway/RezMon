@@ -133,6 +133,9 @@ msgstr "Orden de las Métricas"
 msgid "Metric Icons"
 msgstr "Iconos de las Métricas"
 
+msgid "Maximum Performance"
+msgstr "Rendimiento Máximo"
+
 msgid "Misc"
 msgstr "Varios"
 
@@ -274,11 +277,20 @@ msgstr "Umbral de Advertencia de Temperatura (°C)"
 msgid "Text Only (CPU, GPU, RAM, ...)"
 msgstr "Solo Texto (CPU, GPU, RAM, ...)"
 
+msgid "The performance limit was not changed"
+msgstr "El límite de rendimiento no se ha cambiado"
+
 msgid "Toggle Components"
 msgstr "Mostrar Componentes"
 
 msgid "Transmit Receive"
 msgstr "Transmitir y Recibir"
+
+msgid "Turbo Boost"
+msgstr "Turbo Boost"
+
+msgid "Turbo Boost was not changed"
+msgstr "Turbo Boost no se ha cambiado"
 
 msgid "Update Interval (sec)"
 msgstr "Intervalo de Actualización (seg)"
@@ -303,6 +315,9 @@ msgstr "Usado"
 
 msgid "Used %"
 msgstr "% Usado"
+
+msgid "Waiting for authentication…"
+msgstr "Esperando la autenticación…"
 
 msgid "VRAM Free"
 msgstr "VRAM Libre"

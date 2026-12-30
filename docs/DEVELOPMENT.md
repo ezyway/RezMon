@@ -16,7 +16,8 @@ RezMon/
 │   │   ├── indicator.js               # PanelMenu.Button: the metric row and the menu
 │   │   ├── formatters.js              # Turning samples into panel text
 │   │   ├── dashboard.js               # The system overview card in the dropdown menu
-│   │   └── launchers.js               # Discovery and launching of system monitors
+│   │   ├── launchers.js               # Discovery and launching of system monitors
+│   │   └── turbo.js                   # The turbo boost controls
 │   ├── metrics/                       # Telemetry providers
 │   │   ├── cpu.js                     # /proc/stat, cpufreq, thermal zones
 │   │   ├── cpuinfo.js                 # The CPU model name and core count
@@ -43,6 +44,7 @@ RezMon/
 │   ├── harness.js                     # A small assertion helper
 │   ├── test-format.js                 # Tests for the number formatting
 │   ├── test-formatters.js             # Tests for the panel text
+│   ├── test-turbo.js                  # Tests for the turbo boost controls
 │   └── test-metrics.js                # Tests for the metric providers
 ├── po/                                # Translation catalogs
 │   ├── rezmon.pot                     # Gettext template
@@ -103,6 +105,8 @@ Three groups are covered:
 
 - `utils/format.js` — the number and unit formatting.
 - `panel/formatters.js` — the text that ends up in the panel.
+- `panel/turbo.js` — the turbo boost controls, and the kernel attributes they
+  use.
 - `metrics/` — the providers, against the real `/proc` and `/sys` of the
   machine the tests run on.
 
@@ -170,6 +174,15 @@ When submitting updates to [extensions.gnome.org (EGO)](https://extensions.gnome
 
    See the [review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html)
    and the [best practices](https://gjs.guide/extensions/review-guidelines/best-practices.html).
+
+6. **Privileged writes**:
+   The turbo boost controls in `src/panel/turbo.js` write to a kernel attribute
+   that belongs to `root`. The write goes through `pkexec`, and the command
+   that runs is fixed: an absolute path to the shell, and an attribute that
+   comes from the list of knobs in that module, never from the user. No helper
+   script is used, because an extension is installed in a directory that
+   belongs to the user, and a privileged script in there could be changed by
+   the user, which the guidelines do not allow.
 
 ---
 

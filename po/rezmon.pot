@@ -175,6 +175,10 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
+#: src/panel/indicator.js:201
+msgid "Maximum Performance"
+msgstr ""
+
 #: src/prefs.js:88
 msgid "Metric Display Order"
 msgstr ""
@@ -216,7 +220,7 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
-#: src/panel/indicator.js:139
+#: src/panel/indicator.js:148
 msgid "Open Settings"
 msgstr ""
 
@@ -380,12 +384,24 @@ msgstr ""
 msgid "Text Only (CPU, GPU, RAM, ...)"
 msgstr ""
 
+#: src/panel/indicator.js:303
+msgid "The performance limit was not changed"
+msgstr ""
+
 #: src/prefs.js:77
 msgid "Toggle Components"
 msgstr ""
 
 #: src/prefs/symbols.js:65
 msgid "Transmit Receive"
+msgstr ""
+
+#: src/panel/indicator.js:181
+msgid "Turbo Boost"
+msgstr ""
+
+#: src/panel/indicator.js:276
+msgid "Turbo Boost was not changed"
 msgstr ""
 
 #: src/prefs.js:275
@@ -441,6 +457,10 @@ msgstr ""
 
 #: src/prefs/symbols.js:38
 msgid "Video Display"
+msgstr ""
+
+#: src/panel/indicator.js:258
+msgid "Waiting for authentication…"
 msgstr ""
 
 #: src/prefs.js:178

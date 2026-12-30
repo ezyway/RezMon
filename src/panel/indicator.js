@@ -10,10 +10,14 @@ import St from 'gi://St';
 
 import { Button } from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import {
+    Ornament,
     PopupBaseMenuItem,
     PopupMenuItem,
     PopupSeparatorMenuItem,
+    PopupSubMenuMenuItem,
+    PopupSwitchMenuItem,
 } from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import { notify } from 'resource:///org/gnome/shell/ui/main.js';
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import { updateCPU } from '../metrics/cpu.js';
@@ -27,6 +31,7 @@ import { getCpuInfo } from '../metrics/cpuinfo.js';
 
 import { Dashboard } from './dashboard.js';
 import { getAvailableMonitors } from './launchers.js';
+import { PERFORMANCE_PRESETS, TurboControl } from './turbo.js';
 import { METRICS, formatMetric, readOptions } from './formatters.js';
 
 const DASHBOARD_WIDTH = 360;
@@ -66,6 +71,8 @@ export class RezMonIndicator extends Button {
         this._requestId = 0;
         this._menuTicks = 0;
         this._interval = 1;
+        this._syncingTurbo = false;
+        this._turboBusy = false;
 
         this._buildPanel();
         this._buildMenu();
@@ -130,6 +137,8 @@ export class RezMonIndicator extends Button {
 
         this.menu.addMenuItem(new PopupSeparatorMenuItem());
 
+        this._buildTurboMenu();
+
         for (const monitor of getAvailableMonitors()) {
             const item = new PopupMenuItem(monitor.name);
             item.connect('activate', () => monitor.launch());
@@ -148,11 +157,151 @@ export class RezMonIndicator extends Button {
             if (isOpen) {
                 this._updateMetrics();
                 this._refreshTopProcesses();
+                this._refreshTurboState();
+                this._refreshPerformanceLimit();
                 this._restartLoop(1);
             } else {
                 this._restartLoop(this._interval);
             }
         }, this);
+    }
+
+    /**
+     * Add the turbo boost controls to the menu.
+     *
+     * The controls are only added on a machine that has them, so the menu
+     * looks the same everywhere else.
+     */
+    _buildTurboMenu() {
+        this._turbo = new TurboControl();
+
+        if (!this._turbo.supported)
+            return;
+
+        this._turboItem = new PopupSwitchMenuItem(_('Turbo Boost'), false);
+        this._turboItem.connect('toggled', (item, enabled) => {
+            this._setTurboState(enabled);
+        });
+        this.menu.addMenuItem(this._turboItem);
+
+        if (this._turbo.hasPerformanceLimit)
+            this._buildPerformanceLimitMenu();
+
+        this.menu.addMenuItem(new PopupSeparatorMenuItem());
+
+        this._refreshTurboState();
+    }
+
+    /**
+     * Add the menu that caps the performance of the processor.
+     */
+    _buildPerformanceLimitMenu() {
+        this._performanceItems = new Map();
+
+        this._performanceItem = new PopupSubMenuMenuItem(_('Maximum Performance'));
+
+        for (const percent of PERFORMANCE_PRESETS) {
+            const item = new PopupMenuItem(`${percent}%`);
+            item.connect('activate', () => this._setPerformanceLimit(percent));
+            this._performanceItem.menu.addMenuItem(item);
+            this._performanceItems.set(percent, item);
+        }
+
+        this.menu.addMenuItem(this._performanceItem);
+    }
+
+    /**
+     * Show the state that the kernel reports for the turbo boost.
+     */
+    _refreshTurboState() {
+        if (!this._turboItem)
+            return;
+
+        this._turbo.readState().then(state => {
+            if (state === null || this._cancellable.is_cancelled())
+                return;
+
+            this._syncingTurbo = true;
+            this._turboItem.setToggleState(state);
+            this._syncingTurbo = false;
+        });
+    }
+
+    /**
+     * Show the performance cap that the kernel reports.
+     */
+    _refreshPerformanceLimit() {
+        if (!this._performanceItem)
+            return;
+
+        this._turbo.readPerformanceLimit().then(percent => {
+            if (percent === null || this._cancellable.is_cancelled())
+                return;
+
+            for (const [value, item] of this._performanceItems)
+                item.setOrnament(value === percent ? Ornament.CHECK : Ornament.NONE);
+        });
+    }
+
+    /**
+     * Switch the turbo boost on or off.
+     *
+     * @param {boolean} enabled - whether the turbo boost should be on
+     */
+    _setTurboState(enabled) {
+        // Setting the switch ourselves raises the same signal, and that must
+        // not start another write.
+        if (this._syncingTurbo || this._turboBusy)
+            return;
+
+        this._turboBusy = true;
+        this._turboItem.setStatus(_('Waiting for authentication…'));
+
+        this._turbo.writeState(enabled).then(({ ok, error }) => {
+            this._turboBusy = false;
+
+            if (this._cancellable.is_cancelled())
+                return;
+
+            this._turboItem.setStatus(null);
+
+            if (ok) {
+                this._refreshTurboState();
+                return;
+            }
+
+            // The switch did not change, so it has to be put back.
+            this._refreshTurboState();
+
+            notify(_('Turbo Boost was not changed'), error);
+        });
+    }
+
+    /**
+     * Cap the performance of the processor.
+     *
+     * @param {number} percent - the highest performance the governor may ask
+     *                           for, as a percentage
+     */
+    _setPerformanceLimit(percent) {
+        if (this._turboBusy)
+            return;
+
+        this._turboBusy = true;
+
+        this._turbo.writePerformanceLimit(percent).then(({ ok, error }) => {
+            this._turboBusy = false;
+
+            if (this._cancellable.is_cancelled())
+                return;
+
+            if (ok) {
+                this._refreshPerformanceLimit();
+                return;
+            }
+
+            notify(_('The performance limit was not changed'), error);
+        });
     }
 
     _reloadSettings() {
@@ -374,6 +523,7 @@ export class RezMonIndicator extends Button {
         }
 
         this.menu.disconnectObject(this);
+        this._turbo.cancel();
         this._dashboard.destroy();
 
         super.destroy();
